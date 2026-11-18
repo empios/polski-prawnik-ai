@@ -1,0 +1,43 @@
+{
+  "name": "polski-prawnik-ai-marketplace",
+  "owner": {
+    "name": "AI-Law PL Open Ecosystem"
+  },
+  "metadata": {
+    "description": "Kompletny Polski Prawnik AI (MIT / Apache-2.0) — uniwersalny pakiet dla Claude Code, Antigravity i OpenAI Codex / ChatGPT.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "polski-prawnik-ai",
+      "source": "./plugins/polski-prawnik-ai",
+      "description": "Kompleksowy pakiet prawniczy dla prawa polskiego i unijnego (MIT/Apache-2.0): weryfikacja przepisów na dzień (ELI Sejmu, EUR-Lex), orzecznictwo (SAOS, SN, TK, NSA/WSA, KIO, UODO, MS, EUREKA), umowy B2B/IT/IP/pracy (baza klauzul i doktryny KTZR), kalkulatory (przedawnienie, odsetki, UKSC, terminy, NBP), rejestry (KRS, Biała Lista VAT, KW), analiza kontradyktoryjna, lokalna anonimizacja i redakcja stylu prawniczego.",
+      "version": "1.0.0",
+      "author": {
+        "name": "AI-Law PL Open Ecosystem (MIT / Apache-2.0)"
+      },
+      "license": "Apache-2.0 AND MIT",
+      "category": "legal",
+      "keywords": [
+        "poland",
+        "polish-law",
+        "prawo-polskie",
+        "eli",
+        "saos",
+        "krs",
+        "rodo",
+        "umowy-b2b",
+        "prawnik-ai",
+        "legaltech"
+      ],
+      "tags": [
+        "poland",
+        "law",
+        "contracts",
+        "litigation",
+        "anonymization",
+        "mcp"
+      ]
+    }
+  ]
+}

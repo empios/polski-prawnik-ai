@@ -1,0 +1,65 @@
+Polski Prawnik AI (polski-prawnik-ai)
+Copyright 2026 Polski Prawnik AI Contributors
+
+0. Katalog źródłowy: Awesome Legaltech PL — „Prawo w kodzie” (`apiotrowski-afk/awesome-legaltech-pl`)
+   Autor katalogu: Adam Piotrowski (https://github.com/apiotrowski-afk)
+   Źródło: https://github.com/apiotrowski-afk/awesome-legaltech-pl
+   Licencja katalogu (wyboru, struktury i opisów): Creative Commons Attribution 4.0 International (CC BY 4.0)
+   (zob. `licenses/awesome-legaltech-pl.CC-BY-4.0.txt` oraz https://creativecommons.org/licenses/by/4.0/deed.pl).
+   Informacja o zmianach (art. 3 lit. a pkt 1 lit. B CC BY 4.0): na podstawie kwerendy katalogu dokonano selekcji
+   wyłącznie projektów udostępnionych na licencjach MIT oraz Apache-2.0 i połączono je w zunifikowaną architekturę pluginu.
+
+Niniejszy pakiet integruje i adaptuje komponenty open-source na permisywnych licencjach
+Apache License 2.0 oraz MIT License (pełne teksty licencji znajdują się w katalogu `licenses/`
+oraz w pliku `THIRD_PARTY_LICENSES.md`):
+
+1. Polish Commercial Legal (`apiotrowski-afk/commercial-legal-pl`)
+   Copyright 2026 Kancelaria Radców Prawnych Żurawska Piotrowski i Wspólnicy (ktzr.pl)
+   Licencja: Apache License 2.0 (`licenses/commercial-legal-pl.LICENSE.txt`, `licenses/commercial-legal-pl.NOTICE.txt`)
+
+2. Legal Cite PL (`apiotrowski-afk/legal-cite-pl`), KRS Verify (`apiotrowski-afk/krs-verify`),
+   Anon Legal PL (`apiotrowski-afk/anon-legal-pl`), OKF-Legal (`apiotrowski-afk/okf-legal`)
+   Copyright 2026 Adam Piotrowski / Kancelaria Radców Prawnych Żurawska Piotrowski i Wspólnicy
+   Licencja: Apache License 2.0 (`licenses/legal-cite-pl.LICENSE.txt`, `licenses/krs-verify.LICENSE.txt`,
+   `licenses/anon-legal-pl.LICENSE.txt`, `licenses/okf-legal.LICENSE.txt`)
+
+3. prawnik-mcp (`LK-Technology/prawnik-mcp`)
+   Copyright (c) 2026 LK Technology (https://lktech.pl) and prawnik-mcp contributors
+   Licencja: MIT License (`licenses/prawnik-mcp.LICENSE.txt`, `licenses/prawnik-mcp.NOTICE.txt`)
+   Obejmuje także adaptacje z:
+   - `matematicsolutions/kio-orzeczenia-mcp` (Apache-2.0, © 2026 MateMatic / Wiesław Mazur)
+   - `matematicsolutions/mcp-nsa` (MIT, © 2026 MateMatic / Wiesław Mazur)
+   - `matematicsolutions/mcp-eureka` (MIT, © 2026 MateMatic / Wiesław Mazur)
+   - `ItsRaelx/LawForAi` (MIT)
+
+4. prawo-pl-eli (`jamarpl21/prawo-pl-eli`)
+   Copyright (c) 2026 jamarpl21
+   Licencja: MIT License (`licenses/prawo-pl-eli.LICENSE.txt`)
+
+5. lawpowers (`crankshift/lawpowers`)
+   Copyright (c) 2026 crankshift
+   Licencja: MIT License (`licenses/lawpowers.LICENSE.txt`)
+
+6. AI-Legal-SkillsPL (`GSkuza/AI-Legal-SkillsPL`)
+   Copyright (c) 2026 Grzegorz Skuza
+   Licencja: MIT License (`licenses/ai-legal-skills-pl.LICENSE.txt`)
+
+7. polish-law-checker (`appliedai-pl/polish-law-checker`)
+   Copyright (c) 2026 appliedai-pl
+   Licencja: MIT License (`licenses/polish-law-checker.LICENSE.txt`)
+
+8. stillaw (`pawelkwaczynski/stillaw`)
+   Copyright (c) 2026 Paweł Kwaczyński
+   Licencja: MIT License (`licenses/stillaw.LICENSE.txt`)
+
+9. pyekw (`mhajder/pyekw`) & znajdz-ksiege-wieczysta (`pielas-activy/znajdz-ksiege-wieczysta`)
+   Copyright (c) 2026 Mateusz Hajder (MIT) / pielas-activy (MIT)
+   Licencja: MIT License (`licenses/pyekw.LICENSE.txt`, `licenses/znajdz-ksiege-wieczysta.LICENSE.txt`)
+
+10. humanizer-polish (`empios/humanizer-polish`)
+    Copyright (c) 2026 empios
+    Licencja: MIT License (`licenses/humanizer-polish.LICENSE.txt`)
+
+11. cenzor (`studiogo/cenzor`), niewidka (`AuCourDe/niewidka`), kontrakt-guard (`andrii-mazurchuk/kontrakt-guard`),
+    eli2md (`PolskiAgentW/eli2md`)
+    Licencja: MIT License (`licenses/cenzor.LICENSE.txt`, `licenses/niewidka.LICENSE.txt`, `licenses/kontrakt-guard.LICENSE.txt`)

@@ -1,0 +1,42 @@
+{
+  "name": "polski-prawnik-ai",
+  "version": "1.0.0",
+  "description": "Kompleksowy pakiet prawniczy dla prawa polskiego i unijnego (MIT/Apache-2.0): ELI Sejmu, EUR-Lex, SAOS, SN, TK, NSA/WSA, KIO, UODO, MS, EUREKA, baza klauzul i doktryny KTZR, kalkulatory prawnicze, KRS/VAT/KW, analiza kontradyktoryjna, lokalna anonimizacja i redakcja stylu.",
+  "author": {
+    "name": "empios & AI-Law PL Open Ecosystem (MIT / Apache-2.0)"
+  },
+  "homepage": "https://github.com/empios/polski-prawnik-ai",
+  "repository": "https://github.com/empios/polski-prawnik-ai",
+  "license": "Apache-2.0 AND MIT",
+  "keywords": [
+    "poland",
+    "polish-law",
+    "legal",
+    "law",
+    "eli",
+    "saos",
+    "krs",
+    "contracts",
+    "litigation"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Polski Prawnik AI (PL/UE)",
+    "shortDescription": "Kompletny asystent prawny PL/UE: przepisy, wyroki, umowy, kalkulatory, rejestry, anonimizacja",
+    "longDescription": "Zunifikowany pakiet prawniczy dla polskiego i unijnego porządku prawnego (MIT/Apache-2.0): 6 skilli domenowych, 17 agentów procesowych i kontraktowych, deterministyczne kalkulatory, lokalna pseudonimizacja odwracalna oraz serwer MCP/OpenAPI.",
+    "developerName": "AI-Law PL Open Ecosystem",
+    "category": "Legal",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Przeanalizuj tę umowę B2B/IT pod kątem ryzyk, norm ius cogens i policz ekspozycję finansową.",
+      "Sprawdź aktualne brzmienie przepisów i linię orzeczniczą SAOS/SN/NSA na wybrany dzień.",
+      "Oblicz termin przedawnienia, odsetki ustawowe za opóźnienie i opłatę sądową od pozwu."
+    ],
+    "brandColor": "#0F2942",
+    "screenshots": []
+  }
+}

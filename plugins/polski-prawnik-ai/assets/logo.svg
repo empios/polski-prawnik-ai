@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F2942"/>
+      <stop offset="100%" stop-color="#1E4976"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D365"/>
+      <stop offset="100%" stop-color="#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="104" height="104" rx="22" fill="url(#bg)" stroke="url(#gold)" stroke-width="3"/>
+  <!-- Pillar & Scales of Justice + § symbol -->
+  <path d="M64 26 V92 M44 92 H84 M34 44 H94" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M34 44 L24 68 H44 Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M94 44 L84 68 H104 Z" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="64" cy="26" r="5" fill="url(#gold)"/>
+  <text x="64" y="76" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">§</text>
+</svg>

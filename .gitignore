@@ -1,0 +1,25 @@
+# Środowisko wirtualne i cache Pythona
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Lokalna baza danych korpusu prawnik-mcp (generowana przez `python instaluj.py`)
+.prawnik-data/
+
+# Lokalne mapy pseudonimizacji i dane klientów (OCHRONA TAJEMNICY ZAWODOWEJ / RODO)
+*mapa_podmian*.json
+*anon_map*.json
+*.lacase
+practice-profile.md
+
+# Pliki systemowe i środowiskowe
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

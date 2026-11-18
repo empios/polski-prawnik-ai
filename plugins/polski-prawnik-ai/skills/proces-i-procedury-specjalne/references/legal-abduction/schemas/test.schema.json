@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "la:schema/test/v1",
+  "title": "Test",
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^tst:[A-Za-z0-9._-]{1,128}$",
+      "maxLength": 140
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "impact": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "strengthens",
+                "weakens",
+                "none"
+              ]
+            }
+          }
+        },
+        "required": [
+          "label",
+          "impact"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 10000
+    },
+    "uninformative_outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "access_basis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  },
+  "required": [
+    "case_id",
+    "id",
+    "question",
+    "outcomes",
+    "uninformative_outcome",
+    "access_basis"
+  ],
+  "additionalProperties": false
+}

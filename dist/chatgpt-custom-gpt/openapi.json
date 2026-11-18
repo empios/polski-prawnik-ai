@@ -1,0 +1,271 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Polski Prawnik AI — LegalTech PL/UE API (ChatGPT Actions & MCP)",
+    "version": "1.0.0",
+    "description": "Oficjalne API dla ChatGPT Custom GPT Actions oraz integracji zewnętrznych. Zapewnia weryfikację przepisów PL/UE (ELI Sejmu, EUR-Lex), orzecznictwa (SAOS, SN, TK, NSA/WSA, KIO, UODO, EUREKA), weryfikację podmiotów (KRS, Biała Lista VAT, VIES), walidację Ksiąg Wieczystych oraz deterministyczne kalkulatory prawnicze."
+  },
+  "servers": [
+    {
+      "url": "https://twoj-serwer-prawnik-mcp.example.com"
+    }
+  ],
+  "paths": {
+    "/api/verify-article": {
+      "post": {
+        "operationId": "verifyArticle",
+        "summary": "Pobierz i zweryfikuj dosłowne brzmienie przepisu prawa polskiego (ELI) lub unijnego (EUR-Lex)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "citation"
+                ],
+                "properties": {
+                  "citation": {
+                    "type": "string",
+                    "description": "Np. 'art. 483 § 1 KC', 'art. 28 ust. 3 RODO'"
+                  },
+                  "na_dzien": {
+                    "type": "string",
+                    "description": "Opcjonalna data stanu prawnego RRRR-MM-DD"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Brzmienie przepisu ze źródła urzędowego"
+          }
+        }
+      }
+    },
+    "/api/search-legal": {
+      "post": {
+        "operationId": "searchLegal",
+        "summary": "Wyszukaj ustawy (ELI), akty UE (EUR-Lex) oraz orzeczenia (SAOS, SN, TK, NSA/WSA, KIO, UODO, EUREKA)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "kinds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "default": 5
+                  },
+                  "live": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lista znalezionych aktów i orzeczeń"
+          }
+        }
+      }
+    },
+    "/api/lookup-entity": {
+      "post": {
+        "operationId": "lookupEntity",
+        "summary": "Zweryfikuj podmiot w KRS, Białej Liście Podatników VAT oraz VIES po NIP, REGON lub KRS",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "identifier"
+                ],
+                "properties": {
+                  "identifier": {
+                    "type": "string",
+                    "description": "NIP, REGON, KRS lub EU VAT"
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "Data weryfikacji VAT RRRR-MM-DD"
+                  },
+                  "bank_account": {
+                    "type": "string",
+                    "description": "Opcjonalny numer rachunku NRB/IBAN"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dane rejestrowe KRS i status VAT"
+          }
+        }
+      }
+    },
+    "/api/kalkulator/odsetki": {
+      "post": {
+        "operationId": "calculateInterest",
+        "summary": "Oblicz odsetki ustawowe (art. 359 KC), za opóźnienie (art. 481 KC) lub w transakcjach handlowych B2B (+ 40/70/100 EUR)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kwota",
+                  "wymagalnosc",
+                  "do_dnia"
+                ],
+                "properties": {
+                  "kwota": {
+                    "type": "number"
+                  },
+                  "wymagalnosc": {
+                    "type": "string",
+                    "description": "RRRR-MM-DD"
+                  },
+                  "do_dnia": {
+                    "type": "string",
+                    "description": "RRRR-MM-DD"
+                  },
+                  "rezim": {
+                    "type": "string",
+                    "enum": [
+                      "opoznienie_481",
+                      "ustawowe_359",
+                      "handlowe_b2b"
+                    ],
+                    "default": "opoznienie_481"
+                  },
+                  "maksymalne": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Szczegółowe wyliczenie odsetek i rekompensaty B2B"
+          }
+        }
+      }
+    },
+    "/api/kalkulator/oplata-sadowa": {
+      "post": {
+        "operationId": "calculateCourtFee",
+        "summary": "Oblicz opłatę sądową wg art. 13 i 19 UKSC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "wps"
+                ],
+                "properties": {
+                  "wps": {
+                    "type": "number"
+                  },
+                  "tryb": {
+                    "type": "string",
+                    "enum": [
+                      "zwykly",
+                      "nakazowy",
+                      "epu",
+                      "zarzuty_nakazowy",
+                      "sprzeciw_zaoczny",
+                      "zazalenie",
+                      "sprzeciw_upominawczy"
+                    ],
+                    "default": "zwykly"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Wyliczona opłata sądowa"
+          }
+        }
+      }
+    },
+    "/api/kalkulator/przedawnienie": {
+      "post": {
+        "operationId": "calculateLimitationPeriod",
+        "summary": "Oblicz datę przedawnienia roszczenia (art. 118 KC, koniec roku kalendarzowego, reforma 2018)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "wymagalnosc"
+                ],
+                "properties": {
+                  "wymagalnosc": {
+                    "type": "string",
+                    "description": "RRRR-MM-DD"
+                  },
+                  "typ": {
+                    "type": "string",
+                    "enum": [
+                      "ogolny_6",
+                      "gospodarczy_3",
+                      "sprzedaz_b2b_2",
+                      "dzielo_2",
+                      "praca_3",
+                      "przewoz_1",
+                      "najem_1"
+                    ],
+                    "default": "ogolny_6"
+                  },
+                  "konsument": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data upływu przedawnienia"
+          }
+        }
+      }
+    }
+  }
+}

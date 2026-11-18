@@ -1,0 +1,18 @@
+{
+  "name": "polski-prawnik-ai",
+  "displayName": "Polski Prawnik AI (Kompletny Asystent Prawniczy PL/UE)",
+  "version": "1.0.0",
+  "description": "Kompleksowy pakiet prawniczy dla prawa polskiego i unijnego (MIT/Apache-2.0): weryfikacja przepisów na dzień (ELI Sejmu, EUR-Lex), orzecznictwo (SAOS, SN, TK, NSA/WSA, KIO, UODO, MS, EUREKA), umowy B2B/IT/IP/pracy (baza klauzul i doktryny KTZR), kalkulatory (przedawnienie, odsetki, UKSC, terminy, NBP), rejestry (KRS, Biała Lista VAT, KW), analiza kontradyktoryjna, lokalna anonimizacja i redakcja stylu prawniczego.",
+  "logo": "assets/logo.svg",
+  "homepage": "https://github.com/empios/polski-prawnik-ai",
+  "repository": "https://github.com/empios/polski-prawnik-ai",
+  "author": {
+    "name": "empios & AI-Law PL Open Ecosystem (MIT / Apache-2.0)",
+    "url": "https://github.com/empios"
+  },
+  "suggestedPrompts": [
+    "Przeanalizuj tę umowę B2B/IT pod kątem ryzyk, norm ius cogens i policz ekspozycję finansową",
+    "Sprawdź aktualne brzmienie przepisów i linię orzeczniczą SAOS/SN/NSA na wybrany dzień",
+    "Oblicz termin przedawnienia, odsetki ustawowe za opóźnienie i opłatę sądową od pozwu"
+  ]
+}

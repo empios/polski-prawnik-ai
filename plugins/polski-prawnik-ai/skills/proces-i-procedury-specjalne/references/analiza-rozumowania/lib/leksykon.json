@@ -1,0 +1,1984 @@
+{
+  "meta": {
+    "version": "3.0",
+    "language": "pl",
+    "domain": "legal",
+    "description": "Leksykon sygnałów logiczno-argumentacyjnych polskiego tekstu prawnego v3.0. Major revision: +4 nowe kategorie (TEMPORAL, COLLIS, EPIS, AXIO_GEN), nowy schemat sygnałów z 'anchors' + 'token_distance' (zastępuje regexy [^.!?]{N,M}), pole 'force_override' dla sygnałów strict, pole 'gate_hints' dla synergii z bramką GTMØ, integracja z lematyzatorem dual-backend (spacy + naive_stemmer fallback).",
+    "changelog_from_v1": [
+      "Nowe kategorie: NORM_OBL, NORM_PERM, NORM_PROH, DEF_LEGAL, PRES_LEGAL, KRZ_IMP_DEF (z 16 do 22)",
+      "NEG_004 (nie wolno/nie może) przeniesione z KRZ_NEG do NORM_PROH jako specyficzniejsza kategoria",
+      "Rozbudowane 34 → 89 sygnałów (155% wzrost pokrycia)",
+      "Każdy sygnał ma teraz pola test_positive i test_negative (łącznie 124 pos + 33 neg fixtures)",
+      "Systematyczne konteksty wykluczające: 47 sygnałów ma exclusions (vs 1 w v1.0)",
+      "Wykluczenia priorytetowe: IMP_001 wyklucza MAIORI/MINORI/IMPDEF/ROWW; ROWW_002 wyklucza DEF_LEGAL",
+      "Rozbicie SIMILE_002 na SIMILE_002A (stosuje się odpowiednio, siła A) + SIMILE_002B (stosuje się również/także, siła B z wykluczeniem negacji i ekstensji czasowej)",
+      "SYL_A_001 i NEG_001 rozbudowane wykluczenia dla polisemii (temporalnej, meta-referencyjnej, idiomatycznej)"
+    ],
+    "scoring_philosophy": "Sila A = 2 pkt, sila B = 1 pkt. Priorytet kategorii zaszyty w wykluczeniach (gdy sygnał bardziej specyficzny matchuje, sygnały ogólniejsze mają wykluczenia na jego markery). Multiplikacja sygnałów w kategoriach o wysokiej wartości pozwala im wygrać przez sumaryczny score z kategoriami mniej-sygnałowymi.",
+    "references": [
+      "Ziembiński Z., 'Logika praktyczna' — klasyfikacja zdań kategorycznych (SaP, SeP, SiP, SoP)",
+      "Morawski L., 'Zasady wykładni prawa' — argumenty wnioskowania prawniczego (simile, contrario, a fortiori)",
+      "Wróblewski J., 'Zagadnienia teorii wykładni prawa ludowego' — wnioskowania z norm o normach",
+      "Von Wright G.H., 'Deontic Logic' (1951) — operatory deontyczne (obligation, permission, prohibition)",
+      "Reiter R., 'A Logic for Default Reasoning' (1980) — podstawa dla defeasibility w KRZ_IMP_DEF"
+    ],
+    "changelog_from_v2": [
+      "Nowe kategorie (z 22 do 26): TEMPORAL (logika temporalna), COLLIS (reguły kolizyjne), EPIS (epistemika dowodowa), AXIO_GEN (klauzule ocenne)",
+      "Nowy schemat sygnałów: 'anchors' (lista wzorców kotwiczących) + 'token_distance' (maksymalna odległość w tokenach) ZAMIAST `[^.!?]{N,M}`",
+      "Pole 'force_override: true' — sygnał z tym flagą bije wszystko inne niezależnie od wag (DEF_LEGAL ma to ustawione)",
+      "Pole 'gate_hints' — słownik przekazywany do generatora DOCX, instrukcja jak interpretować wartości F³ w kontekście kategorii (COLLIS → niższa S spodziewana; AXIO_GEN → wyższa E spodziewana)",
+      "Pole 'lemmatized' (bool) — gdy true, wzorce sygnału matchują przeciw stemowanemu/lematyzowanemu tekstowi; gdy false lub brak — przeciw oryginalnemu tekstowi",
+      "Backward compatible z v2.0 — sygnały z samym 'pattern' (bez 'anchors') nadal działają niezmienione"
+    ],
+    "schema_additions": {
+      "anchors": "Lista dict {pattern, required?} — wzorce które muszą pojawić się wszystkie w oknie token_distance tokenów.",
+      "token_distance": "int — maksymalna liczba tokenów (whitespace-split) między pierwszym a ostatnim anchorem.",
+      "force_override": "bool (domyślnie false) — jeśli true, ten sygnał wygrywa niezależnie od wag ważonego głosowania.",
+      "gate_hints": "dict z kluczami expect_low_S, expect_high_E, gate_suppression_reason — metadane dla generatora raportu."
+    }
+  },
+  "kategorie": [
+    {
+      "id": "KRZ_IMP",
+      "funktor": "→",
+      "nazwa": "Implikacja warunkowa",
+      "przykład": "jeżeli X, to Y"
+    },
+    {
+      "id": "KRZ_IMP_DEF",
+      "funktor": "→ᵈ",
+      "nazwa": "Implikacja obalalna (defeasible)",
+      "przykład": "X, chyba że Y"
+    },
+    {
+      "id": "KRZ_KONJ",
+      "funktor": "∧",
+      "nazwa": "Koniunkcja",
+      "przykład": "zarówno X jak i Y"
+    },
+    {
+      "id": "KRZ_ALT",
+      "funktor": "∨",
+      "nazwa": "Alternatywa nierozłączna",
+      "przykład": "X lub Y"
+    },
+    {
+      "id": "KRZ_ALT_X",
+      "funktor": "⊻",
+      "nazwa": "Alternatywa rozłączna",
+      "przykład": "albo X, albo Y"
+    },
+    {
+      "id": "KRZ_NEG",
+      "funktor": "¬",
+      "nazwa": "Negacja logiczna",
+      "przykład": "nieprawda, że X"
+    },
+    {
+      "id": "KRZ_ROWW",
+      "funktor": "↔",
+      "nazwa": "Równoważność logiczna",
+      "przykład": "X wtedy i tylko wtedy gdy Y"
+    },
+    {
+      "id": "SYL_SaP",
+      "funktor": "∀",
+      "nazwa": "Zdanie ogólne twierdzące",
+      "przykład": "każdy X jest Y"
+    },
+    {
+      "id": "SYL_SeP",
+      "funktor": "∀¬",
+      "nazwa": "Zdanie ogólne przeczące",
+      "przykład": "żaden X nie jest Y"
+    },
+    {
+      "id": "SYL_SiP",
+      "funktor": "∃",
+      "nazwa": "Zdanie szczegółowe twierdzące",
+      "przykład": "niektórzy X są Y"
+    },
+    {
+      "id": "SYL_SoP",
+      "funktor": "∃¬",
+      "nazwa": "Zdanie szczegółowe przeczące",
+      "przykład": "nie każdy X jest Y"
+    },
+    {
+      "id": "PRA_SIMILE",
+      "funktor": "≈",
+      "nazwa": "Argumentum a simile (analogia)",
+      "przykład": "stosuje się odpowiednio / mutatis mutandis"
+    },
+    {
+      "id": "PRA_MAIORI",
+      "funktor": "≫",
+      "nazwa": "A maiori ad minus",
+      "przykład": "skoro X może Y, tym bardziej może Z / a fortiori"
+    },
+    {
+      "id": "PRA_MINORI",
+      "funktor": "≪",
+      "nazwa": "A minori ad maius",
+      "przykład": "jeśli nawet X, to tym bardziej Y"
+    },
+    {
+      "id": "PRA_CONTR",
+      "funktor": "¬≈",
+      "nazwa": "Argumentum a contrario",
+      "przykład": "wyłącznie X / numerus clausus / katalog zamknięty"
+    },
+    {
+      "id": "PRA_INSTR",
+      "funktor": "⊢",
+      "nazwa": "Dyrektywa instrumentalna",
+      "przykład": "kto nakazuje cel, nakazuje środki konieczne"
+    },
+    {
+      "id": "NORM_OBL",
+      "funktor": "O",
+      "nazwa": "Obowiązek normatywny (deontyczny)",
+      "przykład": "X obowiązany jest Y / X powinien Y"
+    },
+    {
+      "id": "NORM_PERM",
+      "funktor": "P",
+      "nazwa": "Uprawnienie (permisja deontyczna)",
+      "przykład": "X ma prawo Y / X może Y (normatywne)"
+    },
+    {
+      "id": "NORM_PROH",
+      "funktor": "F",
+      "nazwa": "Zakaz normatywny (prohibicja deontyczna)",
+      "przykład": "zabrania się X / nie wolno X"
+    },
+    {
+      "id": "DEF_LEGAL",
+      "funktor": "≔",
+      "nazwa": "Definicja legalna (stipulatywna)",
+      "przykład": "ilekroć mowa o X, rozumie się przez to Y"
+    },
+    {
+      "id": "PRES_LEGAL",
+      "funktor": "δ",
+      "nazwa": "Presumpcja prawna (domniemanie)",
+      "przykład": "domniemywa się, że X"
+    },
+    {
+      "id": "TEMPORAL",
+      "funktor": "T",
+      "nazwa": "Logika temporalna (warunki czasowe)",
+      "przykład": "w terminie 14 dni / z mocą od 1 stycznia / wstecz"
+    },
+    {
+      "id": "COLLIS",
+      "funktor": "⚔",
+      "nazwa": "Reguły kolizyjne (lex specialis/posterior)",
+      "przykład": "przepis szczególny / uchyla / lex specialis"
+    },
+    {
+      "id": "EPIS",
+      "funktor": "E_d",
+      "nazwa": "Epistemika dowodowa (mode potwierdzenia)",
+      "przykład": "udowodniono / wykazano / wynika z akt"
+    },
+    {
+      "id": "AXIO_GEN",
+      "funktor": "⟨α⟩",
+      "nazwa": "Klauzula ocenna (norma otwarta)",
+      "przykład": "zasady współżycia społecznego / dobre obyczaje"
+    },
+    {
+      "id": "IMPL_CONV",
+      "funktor": "~>",
+      "nazwa": "Implikatura konwersacyjna (brak sygnałów)",
+      "przykład": "(segment bez leksykonowych markerów)"
+    }
+  ],
+  "sygnaly": [
+    {
+      "id": "IMP_001",
+      "kategoria": "KRZ_IMP",
+      "funktor": "→",
+      "sila": "A",
+      "opis": "Klasyczna forma warunkowa: jeżeli <poprzednik>, to <następnik>. Wymóg przecinka + 'to' zapobiega false-positive na demonstratywnym 'to'.",
+      "konteksty_wykluczajace": [
+        "\\btym\\s+bardziej\\b",
+        "\\btym\\s+mniej\\b",
+        "\\bchyba\\s+że\\b",
+        "\\bz\\s+zastrzeżeniem\\b",
+        "\\bz\\s+wyjątkiem\\b",
+        "\\bo\\s+ile\\s+nie\\b",
+        "\\bwtedy\\s+i\\s+tylko\\s+wtedy\\b"
+      ],
+      "test_positive": [
+        "Jeżeli osoba fizyczna zawiera umowę, to umowa musi być pisemna.",
+        "Jeżeli upłynął termin, to wniosek pozostawia się bez rozpoznania."
+      ],
+      "test_negative": [
+        "Jeżeli jest zima, to tym bardziej potrzebne są ciepłe ubrania.",
+        "Jeżeli spełnia warunek, chyba że zachodzi wyjątek."
+      ],
+      "anchors": [
+        {
+          "pattern": "\\bjeżeli\\b"
+        },
+        {
+          "pattern": ",\\s*to\\b"
+        }
+      ],
+      "token_distance": 30
+    },
+    {
+      "id": "IMP_002",
+      "kategoria": "KRZ_IMP",
+      "funktor": "→",
+      "sila": "A",
+      "opis": "Wariant warunkowej implikacji: o ile <poprzednik> ... to <następnik>.",
+      "konteksty_wykluczajace": [
+        "\\bo\\s+ile\\s+nie\\b",
+        "\\btym\\s+bardziej\\b",
+        "\\bchyba\\s+że\\b"
+      ],
+      "test_positive": [
+        "O ile strony nie postanowiły inaczej, to stosuje się reguły kodeksowe."
+      ],
+      "test_negative": [
+        "O ile nie zachodzi żadne ze wskazanych w ustawie uchybień."
+      ],
+      "anchors": [
+        {
+          "pattern": "\\bo\\s+ile\\b"
+        },
+        {
+          "pattern": "\\bto\\b"
+        }
+      ],
+      "token_distance": 30
+    },
+    {
+      "id": "IMP_003",
+      "pattern": "(?:^|[.!?]\\s+)gdy\\b[^.!?]{1,200},\\s*to\\b",
+      "kategoria": "KRZ_IMP",
+      "funktor": "→",
+      "sila": "B",
+      "opis": "Warunek czasowo-sytuacyjny: gdy <warunek>, to <konsekwencja>. Wymóg pozycji na początku zdania + przecinka zapobiega polisemii 'to'.",
+      "konteksty_wykluczajace": [
+        "\\btym\\s+bardziej\\b",
+        "\\bchyba\\s+że\\b"
+      ],
+      "test_positive": [
+        "Gdy termin upłynie, to sprawa podlega umorzeniu."
+      ],
+      "test_negative": [
+        "Gdy patrzę na to, czuję się zmęczony."
+      ]
+    },
+    {
+      "id": "IMP_004",
+      "pattern": "\\bw\\s+przypadku\\s+gdy\\b[^.!?]{1,200},",
+      "kategoria": "KRZ_IMP",
+      "funktor": "→",
+      "sila": "A",
+      "opis": "Formalna forma warunkowa: 'w przypadku gdy' z wymaganym przecinkiem zamykającym poprzednik. Wąższe niż v1, które łapało każde 'w przypadku'.",
+      "konteksty_wykluczajace": [
+        "\\btym\\s+bardziej\\b",
+        "\\bchyba\\s+że\\b"
+      ],
+      "test_positive": [
+        "W przypadku gdy dłużnik nie spełnił świadczenia, wierzyciel może żądać kary."
+      ],
+      "test_negative": [
+        "W przypadku Iksińskiego sąd rozstrzygnął inaczej.",
+        "Rozwiązanie zastosowane w przypadku pierwszego powoda."
+      ]
+    },
+    {
+      "id": "IMP_005",
+      "pattern": "\\bpod\\s+warunkiem(?:,?\\s+że)?\\b",
+      "kategoria": "KRZ_IMP",
+      "funktor": "→",
+      "sila": "A",
+      "opis": "Explicit warunkowość: 'pod warunkiem' / 'pod warunkiem, że'.",
+      "konteksty_wykluczajace": [
+        "\\bpod\\s+warunkiem\\s+i\\s+tylko\\s+wtedy"
+      ],
+      "test_positive": [
+        "Umowa zostanie wykonana pod warunkiem zapłaty zaliczki.",
+        "Pod warunkiem, że wszyscy akcjonariusze wyrażą zgodę."
+      ],
+      "test_negative": [
+        "Pod warunkiem i tylko wtedy, gdy spełnione są oba wymogi."
+      ]
+    },
+    {
+      "id": "IMP_006",
+      "pattern": "\\bwarunkiem\\s+(?:koniecznym\\s+|wystarczającym\\s+|niezbędnym\\s+)?(?:[\\w\\s]{0,40}?\\s+)?(?:jest|staje\\s+się)\\b",
+      "kategoria": "KRZ_IMP",
+      "funktor": "→",
+      "sila": "A",
+      "opis": "Formalna konstrukcja: 'warunkiem [koniecznym|wystarczającym|niezbędnym] [<fraza>] jest X'. Dopuszcza frazę nominalną między 'warunkiem' a 'jest' (np. 'warunkiem otrzymania zasiłku jest').",
+      "konteksty_wykluczajace": [
+        "\\bz\\s+tym\\s+warunkiem\\b",
+        "\\bz\\s+warunkiem\\s+tym\\b",
+        "\\bprzed\\s+warunkiem\\b",
+        "\\bz\\s+warunkiem,\\s+że"
+      ],
+      "test_positive": [
+        "Warunkiem otrzymania zasiłku jest złożenie wniosku w terminie.",
+        "Warunkiem koniecznym jest posiadanie obywatelstwa.",
+        "Warunkiem wystarczającym jest dopełnienie formalności."
+      ],
+      "test_negative": [
+        "Problem z tym warunkiem jest skomplikowany."
+      ]
+    },
+    {
+      "id": "IMP_007",
+      "kategoria": "KRZ_IMP",
+      "funktor": "→",
+      "sila": "A",
+      "opis": "Warunek konieczny: 'tylko wtedy gdy X, to Y' = Y zachodzi tylko jeśli X. Logicznie: Y → X. Obsługa przecinka między 'wtedy' a 'gdy'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Sąd uwzględnia odwołanie tylko wtedy, gdy zachodzą przesłanki ustawowe.",
+        "Tylko w przypadku zgody stron umowa jest skuteczna.",
+        "Wierzyciel żąda zapłaty tylko wówczas gdy dłużnik popadł w zwłokę."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\btylko\\b"
+        },
+        {
+          "pattern": "\\b(?:wtedy|wówczas)[,\\s]+gdy\\b|\\bw\\s+przypadku\\b"
+        }
+      ],
+      "token_distance": 5
+    },
+    {
+      "id": "IMP_008",
+      "pattern": "\\bwystarczy(?:,?\\s+(?:że|aby|by))\\b",
+      "kategoria": "KRZ_IMP",
+      "funktor": "→",
+      "sila": "A",
+      "opis": "Warunek wystarczający: 'wystarczy, że X' = samo X wywołuje skutek (X → Y).",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Wystarczy, że strona złożyła oświadczenie, aby umowa była ważna.",
+        "Wystarczy by wpłynął wniosek — sprawa rozpoczyna się z urzędu."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "IMPDEF_001",
+      "pattern": "(?:^|[.!?,;]\\s+|\\w,\\s+)chyba\\s+że\\b",
+      "kategoria": "KRZ_IMP_DEF",
+      "funktor": "→ᵈ",
+      "sila": "A",
+      "opis": "Defeater clause: 'X, chyba że Y' = X obowiązuje domyślnie, ale Y to obala. Wymóg przecinka lub początku zdania przed 'chyba że' — eliminuje potoczne użycie 'to jest chyba że'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Umowa wiąże strony, chyba że zachodzi wada oświadczenia woli.",
+        "Termin biegnie od doręczenia, chyba że ustawa stanowi inaczej."
+      ],
+      "test_negative": [
+        "To nie jest chyba że problem."
+      ]
+    },
+    {
+      "id": "IMPDEF_002",
+      "pattern": "\\bz\\s+zastrzeżeniem\\b",
+      "kategoria": "KRZ_IMP_DEF",
+      "funktor": "→ᵈ",
+      "sila": "A",
+      "opis": "Defeasibility przez zastrzeżenie: 'X, z zastrzeżeniem Y' = X obowiązuje modulowane przez Y.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Przepis stosuje się z zastrzeżeniem art. 5 ust. 2.",
+        "Uprawnienia przysługują z zastrzeżeniem wymogów formalnych."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "IMPDEF_003",
+      "pattern": "\\bz\\s+wyjątkiem\\b",
+      "kategoria": "KRZ_IMP_DEF",
+      "funktor": "→ᵈ",
+      "sila": "A",
+      "opis": "Wyjątek od reguły: 'X, z wyjątkiem Y' = X obowiązuje poza zakresem Y.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Obowiązek dotyczy wszystkich, z wyjątkiem osób niepełnoletnich."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "IMPDEF_004",
+      "pattern": "\\bo\\s+ile\\s+nie\\b",
+      "kategoria": "KRZ_IMP_DEF",
+      "funktor": "→ᵈ",
+      "sila": "A",
+      "opis": "Defeater warunkowy: 'o ile nie X' = regula obowiązuje, gdy X nie zachodzi.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Stosuje się przepisy kodeksu, o ile nie postanowiono inaczej.",
+        "Umowa wiąże, o ile nie zachodzi nieważność."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "IMPDEF_005",
+      "pattern": "\\bz\\s+wyłączeniem\\b",
+      "kategoria": "KRZ_IMP_DEF",
+      "funktor": "→ᵈ",
+      "sila": "A",
+      "opis": "Formalne wyłączenie zakresowe, stosowane zwłaszcza w ustawach.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Ustawa stosuje się do wszystkich podmiotów, z wyłączeniem instytucji publicznych."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "KONJ_001",
+      "kategoria": "KRZ_KONJ",
+      "funktor": "∧",
+      "sila": "A",
+      "opis": "Explicit koniunkcja przez 'zarówno...jak i' — konstrukcja nieomal niemożliwa do użycia w listach enumeracyjnych, dlatego siła A.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Przepis dotyczy zarówno osób fizycznych, jak i prawnych.",
+        "Odpowiedzialność ponosi zarówno dłużnik, jak i poręczyciel."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\bzarówno\\b"
+        },
+        {
+          "pattern": "\\bjak\\s+i\\b"
+        }
+      ],
+      "token_distance": 20
+    },
+    {
+      "id": "KONJ_002",
+      "pattern": "\\b(?:łącznie|wspólnie|jednocześnie|zarazem|równocześnie)\\b",
+      "kategoria": "KRZ_KONJ",
+      "funktor": "∧",
+      "sila": "B",
+      "opis": "Koniunkcja przez jednoczesność — dwa stany faktyczne jednocześnie.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Obie strony jednocześnie wykonują świadczenia.",
+        "Wymagane jest łącznie spełnienie wszystkich warunków."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "KONJ_003",
+      "pattern": "\\boraz\\b[^.!?]{1,80}?(?:\\bjest\\b|\\bsą\\b|\\bzachodzi\\b|\\bobowiązuje\\b|\\bwystępuje\\b|\\bstosuje\\b|\\bwywołuje\\b|\\bpowoduje\\b|\\bwymaga\\b|\\bstanowi\\b|\\bpozostaje\\b)",
+      "kategoria": "KRZ_KONJ",
+      "funktor": "∧",
+      "sila": "B",
+      "opis": "'oraz' w kontekście dwóch pełnych propozycji z czasownikiem orzeczeniowym. Znacznie rozszerzona lista predykatów vs v2.0-initial. Zawężenie aby uniknąć false positive na listach enumeracyjnych.",
+      "konteksty_wykluczajace": [
+        ",\\s*oraz\\b",
+        ";\\s*oraz\\b"
+      ],
+      "test_positive": [
+        "Umowa jest ważna oraz wywołuje skutki prawne od daty podpisania.",
+        "Przepis obowiązuje oraz stanowi podstawę roszczenia."
+      ],
+      "test_negative": [
+        "Minister wydaje rozporządzenia, prowadzi politykę, oraz reprezentuje państwo."
+      ]
+    },
+    {
+      "id": "KONJ_004",
+      "pattern": "\\bjak\\s+również\\b",
+      "kategoria": "KRZ_KONJ",
+      "funktor": "∧",
+      "sila": "B",
+      "opis": "Koniunkcja przez 'jak również' — formalny spójnik rozszerzający.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Obowiązuje ustawa główna, jak również przepisy wykonawcze."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "ALT_001",
+      "pattern": "\\blub\\b",
+      "kategoria": "KRZ_ALT",
+      "funktor": "∨",
+      "sila": "B",
+      "opis": "Alternatywa nierozłączna przez 'lub'. Siła B ze względu na ryzyko triggeru w idiomach i listach enumeracyjnych. Wykluczenia obejmują typowe listy 3+ elementów (po 2+ przecinkach).",
+      "konteksty_wykluczajace": [
+        "\\btak\\s+lub\\s+inaczej\\b",
+        "\\bmniej\\s+lub\\s+(?:bardziej|więcej)\\b",
+        "\\bprędzej\\s+lub\\s+później\\b",
+        "\\blub\\s+też\\b",
+        "\\blub\\s+innych?\\s+(?:podobnych|tego\\s+rodzaju)\\b",
+        "\\w+,\\s*\\w+,?\\s+lub\\s+\\w+"
+      ],
+      "test_positive": [
+        "Strona może wybrać procedurę uproszczoną lub zwykłą."
+      ],
+      "test_negative": [
+        "Tak lub inaczej problem wymaga rozwiązania.",
+        "Wniosek można złożyć pisemnie, ustnie lub elektronicznie.",
+        "Minister, pełnomocnik lub upoważniony urzędnik wydają decyzję."
+      ]
+    },
+    {
+      "id": "ALT_002",
+      "pattern": "\\bewentualnie\\b",
+      "kategoria": "KRZ_ALT",
+      "funktor": "∨",
+      "sila": "B",
+      "opis": "Słabszy marker alternatywy: 'ewentualnie' sygnalizuje możliwą drugą opcję.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Wnioskodawca ewentualnie przedstawia świadka.",
+        "Umowa zlecenia ewentualnie umowa o dzieło."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "ALT_003",
+      "pattern": "\\bczy\\s+też\\b",
+      "kategoria": "KRZ_ALT",
+      "funktor": "∨",
+      "sila": "B",
+      "opis": "Forma potoczna alternatywy: 'X czy też Y'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Chodzi tu o umowę sprzedaży czy też zamiany."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "ALT_X_001",
+      "kategoria": "KRZ_ALT_X",
+      "funktor": "⊻",
+      "sila": "A",
+      "opis": "Alternatywa rozłączna: albo X, albo Y (wzajemnie wyłączające się warianty).",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Umowa jest albo pisemna, albo nieważna.",
+        "Strona wybiera albo procedurę A, albo B."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\balbo\\b"
+        },
+        {
+          "pattern": "\\balbo\\b"
+        }
+      ],
+      "token_distance": 20
+    },
+    {
+      "id": "ALT_X_002",
+      "kategoria": "KRZ_ALT_X",
+      "funktor": "⊻",
+      "sila": "A",
+      "opis": "Alternatywa rozłączna: bądź X, bądź Y (wariant stylistyczny).",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Powód wskazuje bądź miejsce zamieszkania, bądź siedzibę firmy."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\bbądź\\b"
+        },
+        {
+          "pattern": "\\bbądź\\b"
+        }
+      ],
+      "token_distance": 20
+    },
+    {
+      "id": "ALT_X_003",
+      "pattern": "\\b(?:jedno\\s+z|tylko\\s+jedno)\\s+(?:z\\s+)?(?:dwóch|dwojga)\\b",
+      "kategoria": "KRZ_ALT_X",
+      "funktor": "⊻",
+      "sila": "A",
+      "opis": "Explicit wykluczanie: 'jedno z dwóch' / 'tylko jedno z dwojga' — formalna forma alternatywy rozłącznej.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Wnioskodawca może wybrać tylko jedno z dwóch rozwiązań."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "NEG_001",
+      "pattern": "\\bnieprawda,?\\s+(?:że|iż)\\b|\\bfałszem\\s+jest\\b",
+      "kategoria": "KRZ_NEG",
+      "funktor": "¬",
+      "sila": "A",
+      "opis": "Explicit negacja logiczna: 'nieprawda, że X' / 'fałszem jest, że X'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Nieprawda, że pozwany nie znał okoliczności sprawy.",
+        "Fałszem jest, że termin upłynął."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "NEG_002",
+      "pattern": "\\bw\\s+żadnym\\s+(?:przypadku|wypadku|razie)\\b",
+      "kategoria": "KRZ_NEG",
+      "funktor": "¬",
+      "sila": "A",
+      "opis": "Negacja kategoryczna uniwersalna: 'w żadnym przypadku'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "W żadnym przypadku świadczenie nie może być niższe niż minimum."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "NEG_003",
+      "pattern": "\\b(?:wykluczone|niedopuszczalne|bezskuteczne|nieważne)\\s+(?:jest|są|pozostaje|zostaje)\\b",
+      "kategoria": "KRZ_NEG",
+      "funktor": "¬",
+      "sila": "A",
+      "opis": "Negacja przez eksplicytne wykluczenie lub stwierdzenie nieważności.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Wykluczone jest stosowanie tego przepisu retroaktywnie.",
+        "Nieważne są czynności dokonane w stanie wyłączającym świadomość."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "NEG_004",
+      "pattern": "\\bnigdy\\s+(?:nie|żaden|żadne)\\b",
+      "kategoria": "KRZ_NEG",
+      "funktor": "¬",
+      "sila": "A",
+      "opis": "Negacja temporalna absolutna: 'nigdy nie / nigdy żaden'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Sąd nigdy nie uznaje takiego roszczenia za zasadne."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "NEG_005",
+      "pattern": "\\b(?:nie\\s+znajduje|nie\\s+ma)\\s+zastosowania\\b",
+      "kategoria": "KRZ_NEG",
+      "funktor": "¬",
+      "sila": "A",
+      "opis": "Formalna negacja stosowania przepisu: 'nie znajduje zastosowania' / 'nie ma zastosowania'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Przepis ten nie znajduje zastosowania do umów zawartych przed zmianą ustawy.",
+        "W danym stanie faktycznym nie ma zastosowania art. 123 kc."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "NEG_006",
+      "pattern": "\\b(?:brak|brakuje)\\s+(?:jest\\s+)?(?:podstawy|podstaw|przesłanek|przesłanki)\\b",
+      "kategoria": "KRZ_NEG",
+      "funktor": "¬",
+      "sila": "B",
+      "opis": "Negacja przez brak przesłanek: 'brak podstawy' / 'brakuje przesłanek'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Brak jest podstawy prawnej do takiego rozstrzygnięcia.",
+        "Brakuje przesłanek odpowiedzialności odszkodowawczej."
+      ],
+      "test_negative": [
+        "Brak mu wiedzy o sprawie."
+      ]
+    },
+    {
+      "id": "ROWW_001",
+      "pattern": "\\bwtedy\\s+i\\s+tylko\\s+wtedy[,\\s]+gdy\\b",
+      "kategoria": "KRZ_ROWW",
+      "funktor": "↔",
+      "sila": "A",
+      "opis": "Biwarunek logiczny wzorcowy: 'wtedy i tylko wtedy gdy'. Obsługa przecinka między 'wtedy' a 'gdy' (polska konwencja interpunkcyjna).",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Umowa jest ważna wtedy i tylko wtedy, gdy spełnione są oba warunki.",
+        "Wierzytelność jest skuteczna wtedy i tylko wtedy gdy zgłoszono ją w terminie."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "ROWW_002",
+      "pattern": "\\b(?:jest\\s+równoznaczne\\s+z|oznacza\\s+to\\s+samo\\s+co|jest\\s+tożsame\\s+z)\\b",
+      "kategoria": "KRZ_ROWW",
+      "funktor": "↔",
+      "sila": "A",
+      "opis": "Równoważność semantyczna opisowa. Wykluczenie na DEF_LEGAL — definicja legalna używa innych konstrukcji.",
+      "konteksty_wykluczajace": [
+        "\\bilekroć\\b",
+        "\\brozumie\\s+się\\s+przez\\s+to\\b",
+        "\\bw\\s+rozumieniu\\s+(?:niniejszej|tej|ustawy)\\b"
+      ],
+      "test_positive": [
+        "Posiadanie obywatelstwa jest równoznaczne z pełnią praw publicznych."
+      ],
+      "test_negative": [
+        "Ilekroć mowa o «osobie najbliższej» rozumie się przez to małżonka."
+      ]
+    },
+    {
+      "id": "ROWW_003",
+      "pattern": "\\bpokrywa\\s+się\\s+z\\b",
+      "kategoria": "KRZ_ROWW",
+      "funktor": "↔",
+      "sila": "A",
+      "opis": "Równoważność przez 'pokrywa się z' — typowa w orzecznictwie dla tożsamości znaczeniowej.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Zakres pojęcia 'osoba bliska' w tej ustawie pokrywa się z zakresem z kodeksu rodzinnego."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "ROWW_004",
+      "pattern": "\\b(?:równoważne|równoznaczne|tożsame)\\s+s[aą]\\s+(?:pojęcia|terminy|określenia)\\b",
+      "kategoria": "KRZ_ROWW",
+      "funktor": "↔",
+      "sila": "A",
+      "opis": "Explicit stwierdzenie równoważności pojęć: 'równoważne/tożsame są pojęcia X i Y'. Zastąpiło zbyt restrykcyjny wcześniejszy wzorzec z klauzulą uniwersalną.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Równoważne są pojęcia 'przedsiębiorca' i 'podmiot gospodarczy' w rozumieniu tej ustawy.",
+        "Tożsame są terminy 'osoba prawna' oraz 'jednostka organizacyjna posiadająca osobowość prawną'."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SYL_A_001",
+      "pattern": "\\b(?:każdy|każda|każde|wszyscy|wszystkie)\\s+\\w+",
+      "kategoria": "SYL_SaP",
+      "funktor": "∀",
+      "sila": "B",
+      "opis": "Kwantyfikator uniwersalny przed rzeczownikiem. Wymóg następującego \\w+ redukuje false-positive na samych kwantyfikatorach bez podmiotu.",
+      "konteksty_wykluczajace": [
+        "\\bnie\\s+każd[aey]",
+        "\\bnie\\s+wszys",
+        "\\bkażd[aey]go\\s+(?:dnia|roku|tygodnia|miesiąca|kwartału|razu)",
+        "\\bw\\s+każd[aey][jmy]?\\s+razie",
+        "\\bkażd[aey]\\s+czas",
+        "\\bwszystko\\s+(?:w\\s+porządku|gra|jedno)"
+      ],
+      "test_positive": [
+        "Każdy obywatel ma prawo do sądu.",
+        "Wszyscy uczestnicy zobowiązani są zachować poufność."
+      ],
+      "test_negative": [
+        "Nie każdy jest odpowiedzialny.",
+        "Każdego dnia sąd rozpatruje nowe sprawy.",
+        "W każdym razie sprawa wymaga wyjaśnienia."
+      ]
+    },
+    {
+      "id": "SYL_A_002",
+      "kategoria": "SYL_SaP",
+      "funktor": "∀",
+      "sila": "A",
+      "opis": "Klasyczna forma uniwersalna: 'kto X, ten Y' = każdy kto X jest Y.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Kto uchylił się od obowiązku, ten ponosi odpowiedzialność.",
+        "Kto działa w dobrej wierze, ten korzysta z ochrony ustawowej."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\bkto\\b"
+        },
+        {
+          "pattern": "\\bten\\b"
+        }
+      ],
+      "token_distance": 15
+    },
+    {
+      "id": "SYL_A_003",
+      "pattern": "\\b(?:każdorazowo|bez\\s+wyjątku|w\\s+każdym\\s+przypadku)\\b",
+      "kategoria": "SYL_SaP",
+      "funktor": "∀",
+      "sila": "A",
+      "opis": "Wzmocnione kwantyfikatory uniwersalne sygnalizujące regułę bez wyjątków.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Każdorazowo sąd zawiadamia strony o terminie.",
+        "Obowiązek stosuje się bez wyjątku."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SYL_E_001",
+      "pattern": "\\b(?:żaden|żadna|żadne)\\s+\\w+",
+      "kategoria": "SYL_SeP",
+      "funktor": "∀¬",
+      "sila": "A",
+      "opis": "Negacja uniwersalna z rzeczownikiem: 'żaden obywatel', 'żadna osoba'. Wymóg \\w+ redukuje false-positive, wykluczenie obsługuje meta-referencje.",
+      "konteksty_wykluczajace": [
+        "\\b(?:żaden|żadna|żadne|żadnego|żadnej|żadnemu|żadnych|żadnym)\\s+z\\s+(?:tych|powyższych|wymienionych|wyżej|powyżej|przedstawionych|omawianych|przywołanych)",
+        "\\bżadn[aey][mj]?\\s+sposobem\\b"
+      ],
+      "test_positive": [
+        "Żaden obywatel nie jest pozbawiony praw bez wyroku.",
+        "Żadna umowa nie może naruszać zasad współżycia społecznego."
+      ],
+      "test_negative": [
+        "Żaden z tych argumentów nie przekonał sądu.",
+        "Żadne z przedstawionych dowodów nie zostały uznane."
+      ]
+    },
+    {
+      "id": "SYL_E_002",
+      "pattern": "\\bnigdy\\b[^.!?]{1,50}\\b(?:nie\\s+)?(?:jest|są|obowiązuje|przysługuje)\\b",
+      "kategoria": "SYL_SeP",
+      "funktor": "∀¬",
+      "sila": "B",
+      "opis": "Uniwersalne zaprzeczenie przez 'nigdy' + czasownik: 'X nigdy nie jest Y'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Takie roszczenia nigdy nie są uwzględniane przez sąd najwyższy."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SYL_I_001",
+      "pattern": "\\b(?:niektórzy|niektóre|niektóra|część|szereg)\\s+\\w+",
+      "kategoria": "SYL_SiP",
+      "funktor": "∃",
+      "sila": "A",
+      "opis": "Kwantyfikator egzystencjalny z rzeczownikiem: 'niektórzy X', 'część Y'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Niektórzy wierzyciele zgłosili zastrzeżenia.",
+        "Część postanowień umowy była nieważna."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SYL_I_002",
+      "pattern": "\\bw\\s+(?:pewnych|niektórych|określonych)\\s+(?:przypadkach|sytuacjach|okolicznościach)\\b",
+      "kategoria": "SYL_SiP",
+      "funktor": "∃",
+      "sila": "B",
+      "opis": "Egzystencjalna kwalifikacja przez 'w pewnych/niektórych przypadkach'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "W pewnych okolicznościach sąd może odstąpić od formy pisemnej."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SYL_I_003",
+      "pattern": "\\b(?:istnieją|występują|zdarzają\\s+się)\\s+(?:przypadki|sytuacje|okoliczności)\\b",
+      "kategoria": "SYL_SiP",
+      "funktor": "∃",
+      "sila": "A",
+      "opis": "Silny egzystencjalny: 'istnieją przypadki / występują sytuacje'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Istnieją przypadki, w których sąd odmawia wykonania wyroku.",
+        "Występują sytuacje usprawiedliwiające opóźnienie."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SYL_O_001",
+      "pattern": "\\bnie\\s+(?:każdy|każda|każde)\\s+\\w+",
+      "kategoria": "SYL_SoP",
+      "funktor": "∃¬",
+      "sila": "A",
+      "opis": "Kwantyfikator egzystencjalny przeczący: 'nie każdy X'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Nie każdy błąd uzasadnia uchylenie wyroku."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SYL_O_002",
+      "pattern": "\\bnie\\s+zawsze\\b",
+      "kategoria": "SYL_SoP",
+      "funktor": "∃¬",
+      "sila": "B",
+      "opis": "'Nie zawsze X' = istnieją Y które nie są X.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Nie zawsze strony osiągają porozumienie.",
+        "Sąd nie zawsze uznaje podobieństwo stanów faktycznych."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SIMILE_001",
+      "pattern": "\\b(?:analogicznie|per\\s+analogiam|na\\s+zasadzie\\s+analogii|w\\s+drodze\\s+analogii)\\b",
+      "kategoria": "PRA_SIMILE",
+      "funktor": "≈",
+      "sila": "A",
+      "opis": "Explicit marker analogii: 'analogicznie / per analogiam / na zasadzie/w drodze analogii'.",
+      "konteksty_wykluczajace": [
+        "\\bnie\\s+można\\s+stosować\\s+analogii\\b",
+        "\\banalogia\\s+jest\\s+wyłączona\\b"
+      ],
+      "test_positive": [
+        "Przepisy o umowie zlecenia stosuje się per analogiam do umowy o dzieło.",
+        "W drodze analogii sąd stosuje regulacje podobnego stosunku prawnego."
+      ],
+      "test_negative": [
+        "W sprawach karnych nie można stosować analogii na niekorzyść."
+      ]
+    },
+    {
+      "id": "SIMILE_002A",
+      "pattern": "\\bstosuje\\s+się\\s+odpowiednio\\b",
+      "kategoria": "PRA_SIMILE",
+      "funktor": "≈",
+      "sila": "A",
+      "opis": "Ustawowe rozszerzenie analogiczne: 'stosuje się odpowiednio' — słowo 'odpowiednio' jest kluczem (z wymaganą adaptacją).",
+      "konteksty_wykluczajace": [
+        "\\bnie\\s+stosuje\\s+się\\s+odpowiednio\\b"
+      ],
+      "test_positive": [
+        "Do umów nieokreślonych stosuje się odpowiednio przepisy o umowach nazwanych."
+      ],
+      "test_negative": [
+        "Do umów tego rodzaju nie stosuje się odpowiednio reguł o przedawnieniu."
+      ]
+    },
+    {
+      "id": "SIMILE_002B",
+      "pattern": "\\bstosuje\\s+się\\s+(?:również|także)\\b",
+      "kategoria": "PRA_SIMILE",
+      "funktor": "≈",
+      "sila": "B",
+      "opis": "Słabszy marker rozszerzenia analogicznego: 'stosuje się również/także'. Siła B z uwagi na ambiguity (czasem oznacza ekstensję czasową/zakresową, nie analogię).",
+      "konteksty_wykluczajace": [
+        "\\bnie\\s+stosuje\\s+się\\s+(?:również|także)\\b",
+        "\\bstosuje\\s+się\\s+(?:również|także)\\s+w\\s+(?:dni|weekendy|święta|godzinach)",
+        "\\bstosuje\\s+się\\s+(?:również|także)\\s+przed\\s+\\d",
+        "\\bstosuje\\s+się\\s+(?:również|także)\\s+po\\s+\\d"
+      ],
+      "test_positive": [
+        "Przepisy o sprzedaży stosuje się również do umowy zamiany."
+      ],
+      "test_negative": [
+        "Regulacje stosuje się również w dni wolne od pracy.",
+        "Przepis nie stosuje się również do umów zawartych wcześniej."
+      ]
+    },
+    {
+      "id": "SIMILE_003",
+      "pattern": "\\bw\\s+sposób\\s+(?:analogiczny|podobny|zbliżony)\\b",
+      "kategoria": "PRA_SIMILE",
+      "funktor": "≈",
+      "sila": "A",
+      "opis": "Formalny opis stosowania analogicznego.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Zasady interpretuje się w sposób analogiczny do poprzednich artykułów."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SIMILE_004",
+      "pattern": "\\bmutatis\\s+mutandis\\b",
+      "kategoria": "PRA_SIMILE",
+      "funktor": "≈",
+      "sila": "A",
+      "opis": "Latyńska formuła analogii prawniczej: mutatis mutandis (z koniecznymi zmianami).",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Powyższe zasady stosuje się mutatis mutandis do umów najmu."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "SIMILE_005",
+      "pattern": "\\b(?:podobn|zbliżon|analogiczn)\\w*\\s+(?:stan|stanie|stanów|stany|stosunek|stosunku|stosunków|stosunki|przypadek|przypadku|przypadków|przypadki)\\b",
+      "kategoria": "PRA_SIMILE",
+      "funktor": "≈",
+      "sila": "B",
+      "opis": "Analogia przez wskazanie podobieństwa stanów/stosunków/przypadków. Elastyczny wzorzec — łapie polskie końcówki fleksyjne przymiotnika i rzeczownika.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "W podobnym stanie faktycznym sąd najwyższy orzekł wcześniej inaczej.",
+        "Analogiczny przypadek został rozstrzygnięty odmiennie.",
+        "Zbliżone stosunki prawne wymagają jednolitej wykładni."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "MAIORI_001",
+      "kategoria": "PRA_MAIORI",
+      "funktor": "≫",
+      "sila": "A",
+      "opis": "A maiori ad minus: 'skoro X, tym bardziej Y' — przejście od mocniejszego do słabszego.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Skoro ustawodawca dopuścił sprzedaż, tym bardziej dopuszczalna jest zamiana."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\bskoro\\b"
+        },
+        {
+          "pattern": "\\btym\\s+bardziej\\b"
+        }
+      ],
+      "token_distance": 25
+    },
+    {
+      "id": "MAIORI_002",
+      "kategoria": "PRA_MAIORI",
+      "funktor": "≫",
+      "sila": "A",
+      "opis": "A maiori wariant: 'jeżeli X, tym bardziej Y'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Jeżeli osoba pełnoletnia podlega temu obowiązkowi, tym bardziej podlega mu osoba starsza."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\bjeżeli\\b"
+        },
+        {
+          "pattern": "\\btym\\s+bardziej\\b"
+        }
+      ],
+      "token_distance": 25
+    },
+    {
+      "id": "MAIORI_003",
+      "pattern": "\\ba\\s+fortiori\\b",
+      "kategoria": "PRA_MAIORI",
+      "funktor": "≫",
+      "sila": "A",
+      "opis": "Latyńska formuła a fortiori — 'z większą siłą'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "A fortiori należy stwierdzić, że pełnomocnictwo ogólne obejmuje ten przypadek."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "MAIORI_004",
+      "pattern": "\\btym\\s+bardziej\\s+(?:więc|zatem|tedy)\\b",
+      "kategoria": "PRA_MAIORI",
+      "funktor": "≫",
+      "sila": "A",
+      "opis": "Konkluzywna forma a maiori: 'tym bardziej więc/zatem Y'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Skoro ustawa chroni konsumenta, tym bardziej zatem chroni małoletniego."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "MAIORI_005",
+      "kategoria": "PRA_MAIORI",
+      "funktor": "≫",
+      "sila": "A",
+      "opis": "Wzmocniona forma a maiori z 'już/nawet'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Jeżeli już podstawowy warunek jest spełniony, to tym bardziej spełnione są warunki pochodne."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\b(?:jeżeli|skoro)\\s+(?:już|nawet)\\b"
+        },
+        {
+          "pattern": "\\bto\\s+tym\\s+bardziej\\b"
+        }
+      ],
+      "token_distance": 20
+    },
+    {
+      "id": "MINORI_001",
+      "kategoria": "PRA_MINORI",
+      "funktor": "≪",
+      "sila": "A",
+      "opis": "A minori ad maius: 'jeśli nawet X (słabsze), to tym bardziej Y (mocniejsze)'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Jeśli nawet drobne naruszenie powoduje skutki, to tym bardziej powoduje je naruszenie rażące."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\bjeśli\\s+nawet\\b"
+        },
+        {
+          "pattern": "\\bto\\s+tym\\s+bardziej\\b"
+        }
+      ],
+      "token_distance": 25
+    },
+    {
+      "id": "MINORI_002",
+      "kategoria": "PRA_MINORI",
+      "funktor": "≪",
+      "sila": "A",
+      "opis": "Wariant: 'skoro nawet X, to Y' — wnioskowanie od mniejszego do większego.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Skoro nawet najdrobniejsze uchybienie formalne unieważnia czynność, to poważniejsze tym bardziej."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\bskoro\\s+nawet\\b"
+        },
+        {
+          "pattern": "\\bto\\b"
+        }
+      ],
+      "token_distance": 25
+    },
+    {
+      "id": "MINORI_003",
+      "pattern": "\\ba\\s+minori\\s+ad\\s+maius\\b",
+      "kategoria": "PRA_MINORI",
+      "funktor": "≪",
+      "sila": "A",
+      "opis": "Latyńska formuła a minori ad maius.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "A minori ad maius należy rozszerzyć zakaz na przypadki poważniejsze."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "CONTR_001",
+      "pattern": "\\b(?:wyłącznie|jedynie|tylko)\\s+(?:w\\s+)?(?:przypadku|sytuacji|gdy|kiedy)\\b",
+      "kategoria": "PRA_CONTR",
+      "funktor": "¬≈",
+      "sila": "A",
+      "opis": "A contrario: 'wyłącznie w przypadku X' implikuje że inne przypadki są wyłączone.",
+      "konteksty_wykluczajace": [
+        "\\bwyłącznie\\s+w\\s+Warszawie\\b",
+        "\\bwyłącznie\\s+w\\s+Polsce\\b"
+      ],
+      "test_positive": [
+        "Odszkodowanie przysługuje wyłącznie w przypadku udowodnienia szkody."
+      ],
+      "test_negative": [
+        "Sprawę rozpoznaje się wyłącznie w Warszawie."
+      ]
+    },
+    {
+      "id": "CONTR_002",
+      "pattern": "\\b(?:(?:katalog|lista|wyliczenie)\\s+(?:zamkni[eę]t[ayeą]|wyczerpuj[aą]c[eyaą])|(?:zamkni[eę]t[ayeą]|wyczerpuj[aą]c[eyaą])\\s+(?:katalog|lista|wyliczenie))\\b",
+      "kategoria": "PRA_CONTR",
+      "funktor": "¬≈",
+      "sila": "A",
+      "opis": "Explicit marker katalogu zamkniętego. OBYDWIE kolejności: 'katalog zamknięty' (post-modifier) i 'wyczerpujące wyliczenie' (pre-modifier) — bo polski dopuszcza obie.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Artykuł 5 zawiera katalog zamknięty przypadków odstąpienia od kary.",
+        "Ustawa zawiera wyczerpujące wyliczenie wyjątków.",
+        "Obowiązuje lista zamknięta form prawnych."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "CONTR_003",
+      "pattern": "\\ba\\s+contrario\\b",
+      "kategoria": "PRA_CONTR",
+      "funktor": "¬≈",
+      "sila": "A",
+      "opis": "Latyńska formuła a contrario.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "A contrario z art. 5 wynika, że inne przypadki nie są objęte przepisem."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "CONTR_004",
+      "pattern": "\\bnumerus\\s+clausus\\b",
+      "kategoria": "PRA_CONTR",
+      "funktor": "¬≈",
+      "sila": "A",
+      "opis": "Numerus clausus — zamknięta liczba typów.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "W prawie rzeczowym obowiązuje zasada numerus clausus praw rzeczowych."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "CONTR_005",
+      "pattern": "\\b(?:wyłącza|wyklucza|eliminuje)\\s+(?:stosowanie|zastosowanie)\\b",
+      "kategoria": "PRA_CONTR",
+      "funktor": "¬≈",
+      "sila": "A",
+      "opis": "Explicit wyłączenie zakresu stosowania.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Przepis art. 10 wyłącza stosowanie przepisów ogólnych do tych umów."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "CONTR_006",
+      "pattern": "\\btylko\\s+w\\s+stosunku\\s+do\\b|\\bwyłącznie\\s+wobec\\b|\\btylko\\s+wobec\\b",
+      "kategoria": "PRA_CONTR",
+      "funktor": "¬≈",
+      "sila": "A",
+      "opis": "Zawężenie zakresu adresatów: 'tylko w stosunku do X' / 'wyłącznie wobec X'. Uproszczony wzorzec vs v2.0-initial, który był zbyt restrykcyjny.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Prawo to przysługuje tylko w stosunku do spadkobierców, i nikogo innego.",
+        "Ograniczenie obowiązuje wyłącznie wobec podmiotów gospodarczych."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "INSTR_001",
+      "pattern": "\\b(?:nakazane|dopuszczalne|dozwolone)\\s+s[aą]\\s+(?:również|także)\\s+(?:środki|działania|czynności)\\b",
+      "kategoria": "PRA_INSTR",
+      "funktor": "⊢",
+      "sila": "A",
+      "opis": "Dyrektywa instrumentalna: 'nakazane są również środki/działania [konieczne]'. Zasada: kto nakazuje cel, nakazuje środki.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Nakazane są również środki niezbędne do osiągnięcia celu ustawy."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "INSTR_002",
+      "pattern": "\\b(?:niezbędne|konieczne)\\s+(?:środki|czynności|działania|kroki)\\b",
+      "kategoria": "PRA_INSTR",
+      "funktor": "⊢",
+      "sila": "B",
+      "opis": "Wzmianka o 'niezbędnych / koniecznych środkach' w kontekście realizacji celu.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Organ podejmuje niezbędne środki dla zapewnienia bezpieczeństwa."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "INSTR_003",
+      "pattern": "\\b(?:w\\s+celu|aby|żeby)\\s+[\\w\\s]{2,80}?\\s+(?:należy|trzeba|konieczne\\s+jest)\\b",
+      "kategoria": "PRA_INSTR",
+      "funktor": "⊢",
+      "sila": "B",
+      "opis": "Struktura celowościowa: 'w celu X należy Y' — implicit dyrektywa instrumentalna. Wzorzec pozwala na wielowyrazowe X (poprawione z v2.0-initial, które wymagało pojedynczego słowa).",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "W celu zabezpieczenia dowodów należy sporządzić protokół.",
+        "Aby uzyskać odszkodowanie trzeba udowodnić szkodę."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "OBL_001",
+      "pattern": "\\bobowi[aą]zan[ayie]?\\s+(?:jest|s[aą]|zostaje)\\b",
+      "kategoria": "NORM_OBL",
+      "funktor": "O",
+      "sila": "A",
+      "opis": "Podstawowa formuła obowiązku. Klasa znaków [ayie]? obsługuje wszystkie cztery formy fleksyjne: obowiązany (męsk.), obowiązana (żeń.), obowiązani (mnoż. męskoosob.), obowiązane (mnoż. niemęskoosob.) — ta ostatnia brakowała w pierwotnej wersji.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Podatnik obowiązany jest złożyć deklarację do 30 kwietnia.",
+        "Strony obowiązane są do współdziałania.",
+        "Wszyscy obowiązani są do zachowania terminów."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "OBL_002",
+      "pattern": "\\b(?:ma|maj[aą])\\s+obowi[aą]zek\\b",
+      "kategoria": "NORM_OBL",
+      "funktor": "O",
+      "sila": "A",
+      "opis": "'Ma obowiązek' / 'mają obowiązek' — explicit operator deontyczny.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Pracodawca ma obowiązek wypłaty wynagrodzenia terminowo."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "OBL_003",
+      "pattern": "\\b(?:powinien|powinna|powinni|powinny)\\b",
+      "kategoria": "NORM_OBL",
+      "funktor": "O",
+      "sila": "B",
+      "opis": "'Powinien / powinna' — miękka forma obowiązku. Siła B ze względu na możliwe użycie zalecenia. UWAGA: forma 'powinno' (nijaka) została wyłączona ze wzorca, bo jest najczęściej używana w kontekstach epistemicznych ('powinno padać'). Akceptacja tego edge case'u — regex nie odróżnia modalności deontycznej od epistemicznej bez analizy semantycznej.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Sędzia powinien zapewnić stronom możliwość wypowiedzenia się.",
+        "Pozwany powinna przedstawić dowody przeciwne."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "OBL_004",
+      "pattern": "\\bnależy\\s+(?:wykonać|dokonać|zapewnić|przeprowadzić|złożyć|przedstawić|powiadomić|zawiadomić|sporządzić|uwzględnić|przyjąć)\\b",
+      "kategoria": "NORM_OBL",
+      "funktor": "O",
+      "sila": "B",
+      "opis": "'Należy X' + czasownik wykonawczy — bezpodmiotowa forma nakazu. Rozszerzona lista czasowników.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Należy zawiadomić strony o terminie rozprawy co najmniej 7 dni wcześniej.",
+        "W tym celu należy sporządzić protokół z czynności."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "OBL_005",
+      "pattern": "\\b(?:zobowi[aą]zan[ayie]?|zobowi[aą]zuje\\s+się)\\s+(?:jest|s[aą]|do)\\b",
+      "kategoria": "NORM_OBL",
+      "funktor": "O",
+      "sila": "A",
+      "opis": "'Zobowiązany jest do' / 'zobowiązuje się do' — kontraktowy operator obowiązku.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Strona zobowiązana jest do zapłaty kary umownej.",
+        "Wykonawca zobowiązuje się do dostarczenia rzeczy."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "OBL_006",
+      "pattern": "\\bwinien\\s+(?:jest|zostać|być)\\b",
+      "kategoria": "NORM_OBL",
+      "funktor": "O",
+      "sila": "B",
+      "opis": "Archaiczna ale nadal używana forma: 'winien jest / winien zostać / winien być'.",
+      "konteksty_wykluczajace": [
+        "\\bwinien\\s+(?:jest|zostać)\\s+popełnienia\\b",
+        "\\bwinien\\s+(?:jest|zostać)\\s+czynu\\b",
+        "\\bwinien\\s+(?:jest|zostać)\\s+(?:przestępstwa|wykroczenia)\\b"
+      ],
+      "test_positive": [
+        "Dłużnik winien jest spełnić świadczenie w terminie."
+      ],
+      "test_negative": [
+        "Oskarżony winien jest popełnienia przestępstwa."
+      ]
+    },
+    {
+      "id": "PERM_001",
+      "pattern": "\\b(?:ma|maj[aą])\\s+prawo\\b",
+      "kategoria": "NORM_PERM",
+      "funktor": "P",
+      "sila": "A",
+      "opis": "Podstawowa formuła uprawnienia: 'ma prawo / mają prawo'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Każdy obywatel ma prawo do sądu.",
+        "Strona ma prawo do obrony."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "PERM_002",
+      "pattern": "\\bprzysługuje\\s+(?:prawo|uprawnienie)\\b",
+      "kategoria": "NORM_PERM",
+      "funktor": "P",
+      "sila": "A",
+      "opis": "Formalna forma przydziału uprawnienia: 'przysługuje prawo'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Konsumentowi przysługuje prawo odstąpienia od umowy w ciągu 14 dni."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "PERM_003",
+      "pattern": "\\bjest\\s+uprawnion[ayi]?\\s+(?:do|aby|by)\\b",
+      "kategoria": "NORM_PERM",
+      "funktor": "P",
+      "sila": "A",
+      "opis": "'Jest uprawniony do' — bezpośrednia permisja deontyczna.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Pełnomocnik jest uprawniony do reprezentowania mocodawcy."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "PERM_004",
+      "pattern": "\\bmoże\\b",
+      "kategoria": "NORM_PERM",
+      "funktor": "P",
+      "sila": "B",
+      "opis": "'Może' w kontekście normatywnym = permisja. Siła B ze względu na możliwe użycie epistemiczne.",
+      "konteksty_wykluczajace": [
+        "\\bmoże\\s+(?:padać|padać\\s+deszcz|być\\s+ciepło|być\\s+zimno)\\b",
+        "\\bnie\\s+może\\b",
+        "\\bjak\\s+może\\b"
+      ],
+      "test_positive": [
+        "Sąd może odroczyć rozprawę.",
+        "Strona może wnieść zażalenie w terminie 7 dni."
+      ],
+      "test_negative": [
+        "Sąd nie może tego rozpatrzyć.",
+        "Jutro może padać."
+      ]
+    },
+    {
+      "id": "PROH_001",
+      "pattern": "\\b(?:zabrania|zakazuje)\\s+się\\b",
+      "kategoria": "NORM_PROH",
+      "funktor": "F",
+      "sila": "A",
+      "opis": "Formalny zakaz: 'zabrania się / zakazuje się X'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Zabrania się wjazdu pojazdami mechanicznymi.",
+        "Zakazuje się przeprowadzania głosowania po 21:00."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "PROH_002",
+      "pattern": "\\bnie\\s+wolno\\b",
+      "kategoria": "NORM_PROH",
+      "funktor": "F",
+      "sila": "A",
+      "opis": "Imperatywna forma zakazu: 'nie wolno X'. Kategorialnie RÓŻNE od negacji logicznej — to prohibicja deontyczna.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Nie wolno przeprowadzać przesłuchania w godzinach nocnych.",
+        "Dłużnikowi nie wolno dysponować zajętym majątkiem."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "PROH_003",
+      "pattern": "\\bnie\\s+może\\b",
+      "kategoria": "NORM_PROH",
+      "funktor": "F",
+      "sila": "B",
+      "opis": "'Nie może' w kontekście normatywnym = zakaz. Siła B ze względu na możliwe użycie aletyczne/epistemiczne.",
+      "konteksty_wykluczajace": [
+        "\\bnie\\s+może\\s+(?:być\\s+prawdą|być\\s+prawdziwe|być\\s+tak)\\b"
+      ],
+      "test_positive": [
+        "Sędzia nie może rozpoznawać sprawy, w której jest zainteresowany.",
+        "Pełnomocnik nie może przekroczyć zakresu umocowania."
+      ],
+      "test_negative": [
+        "To nie może być prawdą."
+      ]
+    },
+    {
+      "id": "PROH_004",
+      "pattern": "\\bjest\\s+zakazan[eyoa]\\b|\\bpozostaje\\s+zabronione\\b|\\bobjęty\\s+zakazem\\b",
+      "kategoria": "NORM_PROH",
+      "funktor": "F",
+      "sila": "A",
+      "opis": "Formalne orzeczenie o zakazie: 'jest zakazane / zabronione / objęty zakazem'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Takie działanie jest zakazane przez ustawę.",
+        "Każdy czyn nieuczciwej konkurencji jest objęty zakazem."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "DEF_001",
+      "pattern": "\\bilekroć\\b[^.!?]{1,300}(?:rozumie\\s+się\\s+przez\\s+to|należy\\s+rozumieć)\\b",
+      "kategoria": "DEF_LEGAL",
+      "funktor": "≔",
+      "sila": "A",
+      "opis": "Kanoniczna formuła definicji legalnej w polskich ustawach: 'Ilekroć w niniejszej ustawie mowa jest o X, rozumie się przez to Y'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Ilekroć w ustawie mowa jest o «pracowniku», rozumie się przez to osobę zatrudnioną na podstawie umowy o pracę."
+      ],
+      "test_negative": [],
+      "force_override": true
+    },
+    {
+      "id": "DEF_002",
+      "pattern": "\\brozumie\\s+się\\s+przez\\s+to\\b",
+      "kategoria": "DEF_LEGAL",
+      "funktor": "≔",
+      "sila": "A",
+      "opis": "Explicit marker definicji legalnej — 'rozumie się przez to Y' (nawet bez 'ilekroć').",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Przez «osobę najbliższą» rozumie się przez to małżonka, zstępnego i wstępnego."
+      ],
+      "test_negative": [],
+      "force_override": true
+    },
+    {
+      "id": "DEF_003",
+      "pattern": "\\bw\\s+rozumieniu\\s+(?:niniejszej|tej)\\s+(?:ustawy|uchwały|rozporządzenia|kodeksu)\\b",
+      "kategoria": "DEF_LEGAL",
+      "funktor": "≔",
+      "sila": "A",
+      "opis": "Odesłanie do definicji lokalnej: 'w rozumieniu niniejszej ustawy'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "«Konsument» w rozumieniu niniejszej ustawy to osoba fizyczna dokonująca czynności poza działalnością gospodarczą."
+      ],
+      "test_negative": [],
+      "force_override": true
+    },
+    {
+      "id": "DEF_004",
+      "pattern": "\\bdla\\s+potrzeb\\s+(?:niniejszej|tej)\\s+(?:ustawy|uchwały|rozporządzenia)\\b",
+      "kategoria": "DEF_LEGAL",
+      "funktor": "≔",
+      "sila": "A",
+      "opis": "Kontekst definicji: 'dla potrzeb niniejszej ustawy'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Dla potrzeb niniejszej ustawy «podmiot publiczny» obejmuje również agencje."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "DEF_005",
+      "pattern": "«[^»]+»\\s+oznacza\\b|\\boznacza\\s+to\\s*:",
+      "kategoria": "DEF_LEGAL",
+      "funktor": "≔",
+      "sila": "B",
+      "opis": "Definicja przez 'X oznacza' (z terminem w cudzysłowie francuskim) lub 'oznacza to:' (z dwukropkiem). Uproszczenie vs v2.0-initial, które miało problematyczną alternację.",
+      "konteksty_wykluczajace": [
+        "\\boznacza\\s+to\\s+samo\\s+co\\b"
+      ],
+      "test_positive": [
+        "«Podmiot» oznacza osobę fizyczną lub prawną objętą zakresem ustawy.",
+        "Termin oznacza to: datę wskazaną w harmonogramie."
+      ],
+      "test_negative": [
+        "Co oznacza to samo co tamto."
+      ]
+    },
+    {
+      "id": "PRES_001",
+      "pattern": "\\bdomniemywa\\s+się\\b",
+      "kategoria": "PRES_LEGAL",
+      "funktor": "δ",
+      "sila": "A",
+      "opis": "Kanoniczna forma presumpcji: 'domniemywa się X'. Podstawa default logic w tekstach prawnych.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Domniemywa się dobrą wiarę posiadacza.",
+        "Domniemywa się, że dziecko poczęte w małżeństwie pochodzi od męża matki."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "PRES_002",
+      "pattern": "\\buważa\\s+się[,\\s]+(?:za|że)\\b",
+      "kategoria": "PRES_LEGAL",
+      "funktor": "δ",
+      "sila": "A",
+      "opis": "Forma presumpcji: 'uważa się za / uważa się, że'. Obsługa przecinka między 'się' a 'że' (polska konwencja interpunkcyjna po zaimku zwrotnym).",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Uważa się za spełnione warunki, jeżeli upłynął termin.",
+        "Uważa się, że oświadczenie woli zostało złożone."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "PRES_003",
+      "pattern": "\\bprzyjmuje\\s+się,?\\s+że\\b|\\bprzyjmuje\\s+się\\s+domniemanie\\b",
+      "kategoria": "PRES_LEGAL",
+      "funktor": "δ",
+      "sila": "A",
+      "opis": "Forma presumpcji: 'przyjmuje się, że X'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Przyjmuje się, że strony miały zamiar zawarcia umowy."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "PRES_004",
+      "pattern": "\\b(?:w\\s+razie\\s+)?domniemani[ae]\\s+(?:prawne|ustawowe|faktyczne)\\b",
+      "kategoria": "PRES_LEGAL",
+      "funktor": "δ",
+      "sila": "A",
+      "opis": "Explicit nazwanie presumpcji: 'domniemanie prawne/ustawowe/faktyczne'.",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Obowiązuje domniemanie prawne dobrej wiary posiadacza."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "TEMP_001",
+      "anchors": [
+        {
+          "pattern": "\\bw\\s+terminie\\b"
+        },
+        {
+          "pattern": "\\b\\d+\\s+dni\\b|\\b\\d+\\s+miesi"
+        }
+      ],
+      "token_distance": 6,
+      "kategoria": "TEMPORAL",
+      "funktor": "T",
+      "sila": "A",
+      "opis": "Termin wyrażony jako 'w terminie N dni/miesięcy'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Wniosek należy złożyć w terminie 14 dni od doręczenia decyzji.",
+        "Odwołanie wnosi się w terminie 7 dni od otrzymania postanowienia."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "TEMP_002",
+      "pattern": "\\b(?:od|do|przed|po)\\s+dnia\\s+\\d+",
+      "kategoria": "TEMPORAL",
+      "funktor": "T",
+      "sila": "A",
+      "opis": "Konkretna data w kontekście początku lub końca obowiązywania",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Ustawa wchodzi w życie od dnia 1 stycznia 2025 r.",
+        "Przepis obowiązuje do dnia 31 grudnia."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "TEMP_003",
+      "pattern": "\\bz\\s+mocą\\s+(?:od|wsteczn)",
+      "kategoria": "TEMPORAL",
+      "funktor": "T",
+      "sila": "A",
+      "opis": "Retroaktywność: 'z mocą wsteczną' lub 'z mocą od <data>'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Regulacja obowiązuje z mocą wsteczną od 1 stycznia 2020 r.",
+        "Przepis stosuje się z mocą od daty ogłoszenia."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "TEMP_004",
+      "anchors": [
+        {
+          "pattern": "\\bprzed\\s+(?:upływem|zakończeniem)\\b"
+        },
+        {
+          "pattern": "\\btermin"
+        }
+      ],
+      "token_distance": 5,
+      "kategoria": "TEMPORAL",
+      "funktor": "T",
+      "sila": "A",
+      "opis": "Warunek temporalny: 'przed upływem/zakończeniem <terminu>'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Zgłoszenie musi nastąpić przed upływem terminu 30-dniowego.",
+        "Zawiadomienie przed zakończeniem terminu wyłącza przedawnienie."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "TEMP_005",
+      "pattern": "\\b(?:wchodzi\\s+w\\s+życie|traci\\s+moc\\s+obowiązuj)",
+      "kategoria": "TEMPORAL",
+      "funktor": "T",
+      "sila": "A",
+      "opis": "Moment wejścia w życie lub utraty mocy obowiązującej",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Ustawa wchodzi w życie po upływie 14 dni od dnia ogłoszenia.",
+        "Rozporządzenie traci moc obowiązującą z końcem roku."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "COLLIS_001",
+      "pattern": "\\blex\\s+(?:specialis|posterior|superior)\\b",
+      "kategoria": "COLLIS",
+      "funktor": "⚔",
+      "sila": "A",
+      "opis": "Explicit łacińska reguła kolizyjna",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Zgodnie z zasadą lex specialis derogat legi generali.",
+        "Obowiązuje reguła lex posterior derogat priori."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_low_S": true,
+        "gate_suppression_reason": "Reguła kolizyjna wprowadza zmianę 'domyślnego' biegu rozumowania — niższa S jest spodziewana, nie anomalią."
+      }
+    },
+    {
+      "id": "COLLIS_002",
+      "anchors": [
+        {
+          "pattern": "\\bprzepis\\b"
+        },
+        {
+          "pattern": "\\bszczególn"
+        }
+      ],
+      "token_distance": 3,
+      "kategoria": "COLLIS",
+      "funktor": "⚔",
+      "sila": "A",
+      "opis": "Wskazanie 'przepisu szczególnego' (polski wariant lex specialis)",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Przepis szczególny wyłącza stosowanie regulacji ogólnych.",
+        "W tym zakresie znajduje zastosowanie przepis szczególny art. 12."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_low_S": true,
+        "gate_suppression_reason": "Przepis szczególny deroguje regułę ogólną — niska S jest właściwością kategorii."
+      }
+    },
+    {
+      "id": "COLLIS_003",
+      "pattern": "\\b(?:uchyla|deroguje)\\s+(?:przepis|postanowienie|regulacj)",
+      "kategoria": "COLLIS",
+      "funktor": "⚔",
+      "sila": "A",
+      "opis": "Derogacja explicite: 'uchyla / deroguje przepis'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Nowa ustawa uchyla przepis art. 15 poprzedniej regulacji.",
+        "Przepis deroguje postanowienie kodeksu cywilnego."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_low_S": true
+      }
+    },
+    {
+      "id": "COLLIS_004",
+      "pattern": "\\b(?:ma\\s+pierwszeństwo|znajduje\\s+pierwszeństwo|pierwszeństwo\\s+ma)",
+      "kategoria": "COLLIS",
+      "funktor": "⚔",
+      "sila": "A",
+      "opis": "Reguła pierwszeństwa stosowania przepisu",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Przepis szczególny ma pierwszeństwo przed regulacją kodeksu cywilnego.",
+        "W razie sprzeczności pierwszeństwo ma ustawa szczególna."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_low_S": true
+      }
+    },
+    {
+      "id": "COLLIS_005",
+      "kategoria": "COLLIS",
+      "funktor": "⚔",
+      "sila": "A",
+      "opis": "Zastąpienie jednego przepisu innym — anchors w oknie 10 tokenów",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "W miejsce uchylonego art. 15 stosuje się nowy art. 15a.",
+        "Nowa regulacja zastępuje przepis art. 10 z poprzedniej ustawy."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_low_S": true
+      },
+      "anchors": [
+        {
+          "pattern": "\\b(?:w\\s+miejsce|zastępuje)\\b"
+        },
+        {
+          "pattern": "\\b(?:stosuje\\s+się|przepis|regulacj|postanowien|art)"
+        }
+      ],
+      "token_distance": 10
+    },
+    {
+      "id": "EPIS_001",
+      "pattern": "\\b(?:udowodniono|udowodnion|wykazano|wykazan)\\b",
+      "kategoria": "EPIS",
+      "funktor": "E_d",
+      "sila": "A",
+      "opis": "Potwierdzenie dowodowe: 'udowodniono/wykazano'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "W toku postępowania udowodniono, że pozwany znał okoliczności sprawy.",
+        "Sąd uznał, iż wykazano winę oskarżonego ponad wszelką wątpliwość."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "EPIS_002",
+      "pattern": "\\bnie\\s+budzi\\s+(?:wątpliwości|sporu)",
+      "kategoria": "EPIS",
+      "funktor": "E_d",
+      "sila": "A",
+      "opis": "Silne potwierdzenie: 'nie budzi wątpliwości/sporu'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Fakt podpisania umowy nie budzi wątpliwości w świetle zgromadzonych dowodów.",
+        "Nie budzi sporu, że pozwany otrzymał doręczenie."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "EPIS_003",
+      "kategoria": "EPIS",
+      "funktor": "E_d",
+      "sila": "A",
+      "opis": "Wnioskowanie ze źródła dowodowego (dowolna kolejność anchors)",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Z akt sprawy wynika, że termin został zachowany.",
+        "Wynika z materiału dowodowego, iż pozwany działał w dobrej wierze.",
+        "Wynika z ustaleń biegłego, że szkoda powstała w okresie gwarancji."
+      ],
+      "test_negative": [],
+      "anchors": [
+        {
+          "pattern": "\\bwynika\\b"
+        },
+        {
+          "pattern": "\\b(?:z\\s+akt|z\\s+materiału|z\\s+dokumentów|ze\\s+zgromadzon|z\\s+ustal|z\\s+dowod)"
+        }
+      ],
+      "token_distance": 6
+    },
+    {
+      "id": "EPIS_004",
+      "pattern": "\\b(?:stwierdz|ustalon)[aouyeiąę]\\w*[,\\s]+(?:zostało|zostali|że)",
+      "kategoria": "EPIS",
+      "funktor": "E_d",
+      "sila": "A",
+      "opis": "Orzeczenie dowodowe: 'stwierdzono że / ustalono że'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Stwierdzono, że sygnatariusz miał pełną zdolność do czynności prawnych.",
+        "Ustalono że pozwany dopełnił wszelkich formalności."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "EPIS_005",
+      "pattern": "\\b(?:ponad\\s+wszelką\\s+wątpliwość|bez\\s+cienia\\s+wątpliwości|w\\s+sposób\\s+niebudzący\\s+wątpliwości)\\b",
+      "kategoria": "EPIS",
+      "funktor": "E_d",
+      "sila": "A",
+      "opis": "Wysoki standard pewności dowodowej",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Ponad wszelką wątpliwość zostało wykazane, że pozwany naruszył umowę.",
+        "Sąd w sposób niebudzący wątpliwości ustalił przebieg zdarzeń."
+      ],
+      "test_negative": []
+    },
+    {
+      "id": "AXIO_001",
+      "pattern": "\\bzasad[a-z]*\\s+współżycia\\s+społecznego\\b",
+      "kategoria": "AXIO_GEN",
+      "funktor": "⟨α⟩",
+      "sila": "A",
+      "opis": "Klauzula generalna: 'zasady współżycia społecznego' (art. 5 kc)",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Czynność sprzeczna z zasadami współżycia społecznego jest nieważna.",
+        "Sąd uznał, że umowa narusza zasady współżycia społecznego."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_high_E": true,
+        "gate_suppression_reason": "Klauzula ocenna z natury ma rozmytą semantykę — wysokie E jest właściwością kategorii, nie implikaturą konwersacyjną."
+      }
+    },
+    {
+      "id": "AXIO_002",
+      "pattern": "\\bdobr\\w*\\s+obyczaj",
+      "kategoria": "AXIO_GEN",
+      "funktor": "⟨α⟩",
+      "sila": "A",
+      "opis": "Klauzula generalna: 'dobre obyczaje'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Postanowienie sprzeczne z dobrymi obyczajami jest nieważne.",
+        "Ocena naruszenia dobrych obyczajów należy do sądu."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_high_E": true
+      }
+    },
+    {
+      "id": "AXIO_003",
+      "pattern": "\\bzasad\\w*\\s+słuszności\\b|\\bwzględ\\w*\\s+słuszności\\b",
+      "kategoria": "AXIO_GEN",
+      "funktor": "⟨α⟩",
+      "sila": "A",
+      "opis": "Klauzula słuszności: 'zasady słuszności' / 'względy słuszności'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Sąd może odstąpić od zasądzenia kosztów ze względów słuszności.",
+        "Zasady słuszności nakazują uwzględnienie sytuacji rodzinnej dłużnika."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_high_E": true
+      }
+    },
+    {
+      "id": "AXIO_004",
+      "pattern": "\\b(?:interes\\s+publiczn|dobro\\s+wspóln|ważny\\s+interes)",
+      "kategoria": "AXIO_GEN",
+      "funktor": "⟨α⟩",
+      "sila": "A",
+      "opis": "Klauzula publiczna: 'interes publiczny' / 'dobro wspólne'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Ograniczenia wprowadza się ze względu na ważny interes publiczny.",
+        "Decyzja uwzględnia dobro wspólne mieszkańców gminy."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_high_E": true
+      }
+    },
+    {
+      "id": "AXIO_005",
+      "pattern": "\\b(?:rażąco\\s+niekorzyst|rażąc[ye]*\\s+narusz|w\\s+sposób\\s+rażący)",
+      "kategoria": "AXIO_GEN",
+      "funktor": "⟨α⟩",
+      "sila": "A",
+      "opis": "Klauzula intensywności: 'rażąco niekorzystne / rażące naruszenie'",
+      "konteksty_wykluczajace": [],
+      "test_positive": [
+        "Postanowienie jest rażąco niekorzystne dla konsumenta.",
+        "Sąd stwierdził rażące naruszenie zasad wykładni oświadczeń woli."
+      ],
+      "test_negative": [],
+      "gate_hints": {
+        "expect_high_E": true
+      }
+    }
+  ]
+}

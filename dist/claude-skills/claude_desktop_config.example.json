@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "polski-prawnik-ai-mcp": {
+      "command": "python",
+      "args": [
+        "/sciezka/do/repozytorium/plugins/polski-prawnik-ai/mcp-servers/bootstrap_mcp.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}
