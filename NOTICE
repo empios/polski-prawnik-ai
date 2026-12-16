@@ -63,3 +63,6 @@ oraz w pliku `THIRD_PARTY_LICENSES.md`):
 11. cenzor (`studiogo/cenzor`), niewidka (`AuCourDe/niewidka`), kontrakt-guard (`andrii-mazurchuk/kontrakt-guard`),
     eli2md (`PolskiAgentW/eli2md`)
     Licencja: MIT License (`licenses/cenzor.LICENSE.txt`, `licenses/niewidka.LICENSE.txt`, `licenses/kontrakt-guard.LICENSE.txt`)
+
+12. polanon (`boromat/polanon`, v0.5.1), migrant-pl (`denis-solodov/migrant-pl`), extension-e-urzad (`intentic/extension-e-urzad`)
+    Licencja: MIT License (`licenses/polanon.LICENSE.txt`, `licenses/migrant-pl.LICENSE.txt`, `licenses/extension-e-urzad.LICENSE.txt`)

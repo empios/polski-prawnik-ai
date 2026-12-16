@@ -38,7 +38,7 @@ Zanim ocenisz klauzule po kategoriach — otwórz `references/normy-bezwzglednie
 
 Trafienie to **nieważność z mocy prawa, nie ryzyko** — flaguj 🔴 i przesuń werdykt-triage do 🟥.
 
-Sprawdź też **trigger mikroprzedsiębiorcy** (art. 3855 KC): jeśli jedną ze stron jest jednoosobowa firma, a umowa nie ma dla niej charakteru zawodowego — włącz skan klauzul abuzywnych. Klauzule graniczne → **test pięciopunktowy z efektem kumulatywnym** (tamże).
+Sprawdź też **przesłanki art. 385⁵ KC** (test z R10 w `references/rdzen-ktzr.md`): osoba fizyczna, umowa bezpośrednio związana z jej działalnością gospodarczą, z treści umowy wynika brak charakteru zawodowego; status mikroprzedsiębiorcy nie jest przesłanką. Jeżeli przesłanki są spełnione — włącz skan klauzul abuzywnych. Klauzule graniczne → **test pięciopunktowy z efektem kumulatywnym** (tamże).
 
 ---
 
@@ -64,6 +64,7 @@ Przeczytaj umowę z uwagą na typowe obszary ryzyka. Otwórz `references/zlote-r
 - Brak klauzuli anty-copyleft (ryzyko nabycia oprogramowania z GPL/AGPL)
 - Brak gwarancji czystości IP od Zbywcy
 - Niejasny moment przejścia praw
+- Kod tworzony z użyciem AI bez testu wkładu twórczego, zasad dokumentowania i obsługi roszczeń osób trzecich → `references/baza-klauzul/24-kod-z-ai.md`
 
 **Definicje i logika:**
 - Pojęcia używane bez definicji

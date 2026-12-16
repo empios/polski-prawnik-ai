@@ -33,6 +33,9 @@ Wszystkie poniższe projekty posiadają permisywne licencje OSI (**MIT** lub **A
 | [`pielas-activy/znajdz-ksiege-wieczysta`](https://github.com/pielas-activy/znajdz-ksiege-wieczysta) | `MIT` | Metodologia ustalania numeru KW po adresie budynku (Nominatim + ULDK GUGiK) | [znajdz-ksiege-wieczysta.LICENSE.txt](./licenses/znajdz-ksiege-wieczysta.LICENSE.txt) |
 | [`empios/humanizer-polish`](https://github.com/empios/humanizer-polish) | `MIT` | Redakcja tekstów prawniczych, 30 wzorców AI, Sekcja G ochrony modalności + skrypty `metryki_pl.py` i `porownaj_wersje.py` | [humanizer-polish.LICENSE.txt](./licenses/humanizer-polish.LICENSE.txt) |
 | [`studiogo/cenzor`](https://github.com/studiogo/cenzor) & [`AuCourDe/niewidka`](https://github.com/AuCourDe/niewidka) | `MIT` | Odwracalna lokalna pseudonimizacja tokenowa oraz słownik imion GUS | [cenzor.LICENSE.txt](./licenses/cenzor.LICENSE.txt) · [niewidka.LICENSE.txt](./licenses/niewidka.LICENSE.txt) |
+| [`boromat/polanon`](https://github.com/boromat/polanon) | `MIT` | Lokalna, bez-zależnościowa pseudonimizacja PII z fleksją wszystkich 7 przypadków polskich imion i nazwisk (`v0.5.1`) | [polanon.LICENSE.txt](./licenses/polanon.LICENSE.txt) |
+| [`denis-solodov/migrant-pl`](https://github.com/denis-solodov/migrant-pl) | `MIT` | Deterministyczny kalkulator pobytu Schengen 90/180 dni oraz procedury prawa o cudzoziemcach | [migrant-pl.LICENSE.txt](./licenses/migrant-pl.LICENSE.txt) |
+| [`intentic/extension-e-urzad`](https://github.com/intentic/extension-e-urzad) | `MIT` | Referencja i procedury dla e-Doręczeń, EZD RP oraz weryfikacji podpisów XAdES/PAdES/CAdES | [extension-e-urzad.LICENSE.txt](./licenses/extension-e-urzad.LICENSE.txt) |
 | [`PolskiAgentW/eli2md`](https://github.com/PolskiAgentW/eli2md) | `MIT` | Konwerter urzędowych PDF Dziennika Ustaw i Monitora Polskiego do ustrukturyzowanego Markdown | Zainstalowany w `.venv` (`eli2md==0.6.70`) |
 
 ---

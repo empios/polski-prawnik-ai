@@ -31,7 +31,7 @@ Ogólnikowy opis typu „usługi informatyczne” bez konkretyzacji. Brak wskaza
 
 ### Umowa ramowa przewozu
 
-> Niniejsza umowa ramowa określa zasady współpracy Stron w zakresie świadczenia przez Przewoźnika na rzecz Zamawiającego usług przewozowych w oparciu o usługę „biletu miesięcznego” – zgodnie z Regulaminem Przewozów.
+> Niniejsza umowa ramowa określa zasady współpracy Stron w zakresie świadczenia przez Przewoźnika na rzecz Zamawiającego usług przewozowych na warunkach określonych w Regulaminie Przewozów i w zamówieniach składanych na podstawie niniejszej umowy.
 
 ### Umowa o usługi księgowe
 
@@ -51,8 +51,16 @@ Stosowany gdy wykonawca/specjalista jest delegowany do wykonywania pracy w miejs
 
 > W celu umożliwienia [Korzystającemu] należytej realizacji przedmiotu Umowy głównej [Udostępniający] przyznaje [Korzystającemu], na czas trwania Umowy głównej, nieodpłatne udostępnienie do używania [opis lokalu / powierzchni / pomieszczeń] położonego pod adresem [___].
 
-### Udostępnienie lokalu — charakter prawny (nie najem, nie ustawa lokatorów)
+### Udostępnienie lokalu — charakter prawny (użyczenie, nie najem)
 
-> Udostępnienie lokalu [Korzystającemu] na mocy niniejszej Umowy nie stanowi umowy najmu ani dzierżawy w rozumieniu przepisów Kodeksu cywilnego ani nie podlega przepisom ustawy z dnia 21 czerwca 2001 r. o ochronie praw lokatorów, mieszkaniowym zasobie gminy i o zmianie Kodeksu cywilnego (t.j. Dz. U. z 2023 r. poz. 725 ze zm.). Stosunek prawny łączący Strony jest stosunkiem nieodpłatnego udostępnienia lokalu do używania, nierozerwalnie związanym z Umową główną i uzależnionym od jej trwania. [Korzystający] nie nabywa żadnych praw do lokalu ani znajdujących się w nim rzeczy, poza prawem do ich nieodpłatnego używania zgodnie z przeznaczeniem przez czas trwania Umowy głównej.
+> Udostępnienie lokalu [Korzystającemu] następuje nieodpłatnie, wyłącznie w celu wykonywania Umowy głównej i na czas jej trwania. Strony nie zawierają umowy najmu ani dzierżawy; do udostępnienia stosuje się przepisy o użyczeniu (art. 710 i n. KC). [Korzystający] nie nabywa żadnych praw do lokalu ani znajdujących się w nim rzeczy, poza prawem do ich nieodpłatnego używania zgodnie z przeznaczeniem. Termin i sposób wydania lokalu po zakończeniu Umowy głównej określa § [___].
 
-⚠️ Wyraźne wyłączenie reżimu najmu (art. 659 KC) i ochrony lokatorskiej eliminuje ryzyko roszczeń o przedłużenie pobytu po zakończeniu umowy głównej. Konstrukcja skuteczna pod warunkiem że: (a) udostępnienie jest rzeczywiście nieodpłatne i (b) jest powiązane funkcjonalnie z umową główną — inaczej sąd może przekwalifikować na najem. Uwaga: stosunek ten kwalifikuje się jako użyczenie (art. 710 KC) — implikuje art. 716 KC (żądanie natychmiastowego zwrotu przy zajściu nieprzewidzianych okoliczności po stronie użyczającego).
+Do § [___] użyj klauzuli zwrotu lokalu z [18-zwrot-materialow.md](18-zwrot-materialow.md#udostępnienie-lokalu).
+
+⚠️ Nazwa umowy nie przesądza o jej kwalifikacji. Zapis ogranicza ryzyko przekwalifikowania na najem (art. 659 KC), o ile udostępnienie jest rzeczywiście nieodpłatne i funkcjonalnie związane z umową główną. **Nie wyłącza natomiast ustawy o ochronie praw lokatorów** (t.j. Dz. U. z 2023 r. poz. 725): lokatorem jest także osoba używająca lokalu na podstawie innego tytułu niż własność, więc również biorący w użyczenie (art. 2 ust. 1 pkt 1 u.o.p.l.). Rozstrzyga sposób korzystania:
+
+- **lokal roboczy** (biuro, warsztat, magazyn): ustawa nie ma zastosowania, bo nie jest to lokal służący zaspokajaniu potrzeb mieszkaniowych (art. 2 ust. 1 pkt 4 u.o.p.l.);
+- **zakwaterowanie w mieszkaniu**: trzeba ocenić ochronę lokatorską (m.in. art. 14–17 u.o.p.l.) i tryb egzekucji z art. 1046 KPC; np. wyroków nakazujących opróżnienie lokalu nie wykonuje się od 1 listopada do 31 marca, jeżeli nie wskazano lokalu do przekwaterowania (art. 16 u.o.p.l., z wyjątkami z art. 17);
+- **nocleg w obiekcie krótkotrwałego pobytu** (hotel, pensjonat): ustawa nie obejmuje pomieszczeń przeznaczonych do krótkotrwałego pobytu (art. 2 ust. 1 pkt 4 u.o.p.l.); liczy się rzeczywisty charakter zakwaterowania, nie sama nazwa obiektu. Przy delegowaniu to zwykle bezpieczniejsza forma niż udostępnienie mieszkania.
+
+Użyczający może żądać zwrotu przed terminem, jeżeli lokal stanie się mu potrzebny z powodów nieprzewidzianych przy zawarciu umowy (art. 716 KC).

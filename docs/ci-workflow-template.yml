@@ -1,0 +1,70 @@
+name: CI & Universal Bundle Check
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight test dependencies (MIT)
+        run: |
+          python -m pip install --upgrade pip
+          pip install python-docx "git+https://github.com/boromat/polanon.git"
+
+      - name: Run unit & regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify JSON manifests syntax
+        run: |
+          python -c "
+          import json, pathlib
+          for p in [
+              '.agents/plugins.json',
+              '.agents/plugins/marketplace.json',
+              '.claude-plugin/marketplace.json',
+              'plugins/polski-prawnik-ai/plugin.json',
+              'plugins/polski-prawnik-ai/mcp_config.json',
+              'plugins/polski-prawnik-ai/.mcp.json',
+              'plugins/polski-prawnik-ai/.claude-plugin/plugin.json',
+              'plugins/polski-prawnik-ai/.codex-plugin/plugin.json',
+              'dist/chatgpt-custom-gpt/openapi.json',
+          ]:
+              json.loads(pathlib.Path(p).read_text(encoding='utf-8'))
+              print('OK:', p)
+          "
+
+  release-assets:
+    needs: test-and-verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package ChatGPT Custom GPT bundle
+        run: |
+          cd dist
+          zip -r chatgpt-custom-gpt-bundle.zip chatgpt-custom-gpt/
+
+      - name: Publish GitHub Release with Claude .skill & ChatGPT .zip packages
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/claude-skills/*.skill
+            dist/chatgpt-custom-gpt-bundle.zip

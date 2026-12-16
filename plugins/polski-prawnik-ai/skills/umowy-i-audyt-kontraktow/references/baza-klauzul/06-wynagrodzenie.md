@@ -19,13 +19,13 @@ Modele cenowe, terminy płatności, waloryzacja, prowizje.
 
 ### Body Leasing IT (KTZR)
 
-> Wynagrodzenie Usługodawcy ustalane jest w modelu „Time & Material”, tj. jako iloczyn rzeczywiście przepracowanych godzin i stawki godzinowej określonej w Zamówieniu. Podstawą rozliczenia jest Timesheet. Brak zastrzeżeń Usługobiorcy w terminie 5 Dni Roboczych od przedłożenia uznaje się za akceptację Timesheet.
+> Wynagrodzenie Usługodawcy ustalane jest w modelu „Time & Materials”, tj. jako iloczyn rzeczywiście przepracowanych godzin i stawki godzinowej określonej w Zamówieniu. Podstawą rozliczenia jest Timesheet. Brak zastrzeżeń Usługobiorcy w terminie 5 Dni Roboczych od przedłożenia uznaje się za akceptację Timesheet.
 
 > Wynagrodzenie obejmuje wszelkie koszty Usługodawcy, w tym wynagrodzenie Specjalisty, składki i podatki oraz przeniesienie autorskich praw majątkowych.
 
 ### Umowa ramowa przewozu
 
-> Strony ustalają cenę jednego biletu miesięcznego w wysokości [___] zł brutto. Zmiana ceny wymaga porozumienia stron. Zapłata należności nastąpi przelewem w terminie 14 dni od daty wystawienia faktury.
+> Strony ustalają cenę usługi przewozowej za [jednostkę rozliczeniową, np. jeden przejazd, kurs albo osobę w danym okresie] w wysokości [___] zł brutto, zgodnie z cennikiem stanowiącym Załącznik nr [_]. Zmiana ceny wymaga porozumienia stron. Zapłata należności nastąpi przelewem w terminie 14 dni od daty wystawienia faktury.
 
 ### Umowa ramowa współpracy prowizyjnej
 
@@ -43,11 +43,11 @@ Modele cenowe, terminy płatności, waloryzacja, prowizje.
 
 > Zryczałtowane opłaty abonamentowe pobierane są z góry od Użytkownika za dany miesiąc kalendarzowy, przed uzyskaniem dostępu do zasobów Portalu — na podstawie faktury VAT wystawionej przez Administratora. Użytkownik uzyskuje dostęp od pierwszego do ostatniego dnia miesiąca, w którym nastąpił zakup Abonamentu; w przypadku zakupu w trakcie miesiąca dostęp przysługuje wyłącznie do końca tego miesiąca bez prawa do proporcjonalnego zwrotu.
 
+⚠️ W profesjonalnej relacji B2B można co do zasady ustalić ryczałtową opłatę za rozpoczęty miesiąc bez proporcjonalnego zwrotu; wymaga to wyraźnego zastrzeżenia, jak w klauzuli powyżej. Osobno trzeba uregulować rozliczenia przy niewykonaniu usługi z przyczyn leżących po stronie Administratora i przy zakończeniu umowy. W umowach z konsumentami oraz z przedsiębiorcami będącymi osobami fizycznymi, o których mowa w art. 385⁵ KC, postanowienie wymaga oceny pod kątem abuzywności (art. 385¹ KC).
+
 ### Platforma aukcyjna — prowizja zachowana przy niewykonaniu transakcji
 
 > Administratorowi Portalu przysługuje pełne wynagrodzenie prowizyjne w przypadku gdy: (a) Aukcja nie dojdzie do skutku z przyczyn leżących po stronie Użytkownika; (b) pomimo skutecznego zakończenia Aukcji Strony nie zawrą umowy będącej jej przedmiotem; (c) którakolwiek ze Stron odstąpi od umowy zawartej w wyniku Aukcji lub ją wypowie. Ciężar wykazania, że przyczyna leży po stronie Administratora, spoczywa na Użytkowniku.
-
-⚠️ Model pre-paid z brakiem pro rata jest dopuszczalny w relacji B2B — wymaga wyraźnego zastrzeżenia jak powyżej. W relacji B2C (konsument) mógłby być kwestionowany jako klauzula abuzywna (art. 3851 KC).
 
 ## Kwantyfikacja wsparcia i prac dodatkowych
 

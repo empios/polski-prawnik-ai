@@ -45,6 +45,7 @@ def main() -> None:
         "git+https://github.com/mhajder/pyekw.git",
         "git+https://github.com/pawelkwaczynski/stillaw.git",
         "git+https://github.com/apiotrowski-afk/krs-verify.git",
+        "git+https://github.com/boromat/polanon.git",
         "git+https://github.com/PolskiAgentW/eli2md@v0.6.70",
         "uvicorn>=0.30",
         "starlette>=0.40",

@@ -62,6 +62,18 @@ Sprawdza sumy kontrolne NIP, REGON (9/14), PESEL (wraz z datą urodzenia i płci
 python scripts/kalkulatory_prawne.py waliduj WA1M/00123456/4
 ```
 
+### F. Koszty Zastępstwa Procesowego (`koszty-zastepstwa`) — Rozporządzenia MS z 22.10.2015 r.
+Oblicza stawki minimalne radcowskie/adwokackie dla I instancji (§ 2), postępowania upominawczego/nakazowego/EPU (§ 3), apelacji, zażalenia i skargi kasacyjnej (§ 10) wraz z opłatą skarbową od pełnomocnictwa (17 zł):
+```bash
+python scripts/kalkulatory_prawne.py koszty-zastepstwa --wps 80500 --etap pierwsza_instancja --z-oplata-skarbowa
+```
+
+### G. Kalkulator Pobytu w Strefie Schengen 90/180 (`schengen`) — `denis-solodov/migrant-pl` (MIT)
+Oblicza liczbę wykorzystanych i pozostałych dni legalnego pobytu w kroczącym oknie 180 dni:
+```bash
+python scripts/kalkulatory_prawne.py schengen --na-dzien 2026-12-16 --pobyt 2026-07-01:2026-08-15 --pobyt 2026-10-01:2026-11-10
+```
+
 ---
 
 ## 2. Narzędzia Rejestrowe i Kalkulacyjne w Serwerze MCP (`polski-prawnik-ai-mcp`)
