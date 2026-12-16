@@ -215,6 +215,37 @@ def create_unified_server(store: Store | None = None):
         ns = argparse.Namespace(wymagalnosc=wymagalnosc, typ=typ, konsument=konsument, na_dzien=na_dzien)
         return kp.cmd_przedawnienie(ns)
 
+    @mcp.tool(
+        description=(
+            "Deterministyczny kalkulator minimalnych kosztów zastępstwa procesowego (radca prawny / adwokat) "
+            "wg rozporządzeń MS z 22.10.2015 r. Etapy: pierwsza_instancja, nakazowe_upominawcze_epu, "
+            "apelacja_so, apelacja_sa, zazalenie_so, zazalenie_sa, skarga_kasacyjna."
+        )
+    )
+    def calculate_attorney_fees(
+        wps: float,
+        etap: str = "pierwsza_instancja",
+        nowy_pelnomocnik: bool = False,
+        z_oplata_skarbowa: bool = True,
+    ) -> dict[str, Any]:
+        ns = argparse.Namespace(
+            wps=str(wps),
+            etap=etap,
+            nowy_pelnomocnik=nowy_pelnomocnik,
+            z_oplata_skarbowa=z_oplata_skarbowa,
+        )
+        return kp.cmd_koszty_zastepstwa(ns)
+
+    @mcp.tool(
+        description=(
+            "Deterministyczny kalkulator pobytu w strefie Schengen w kroczącym oknie 90/180 dni "
+            "(art. 6 ust. 1 Kodeksu granicznego Schengen). `pobyty` to lista przedziałów 'RRRR-MM-DD:RRRR-MM-DD'."
+        )
+    )
+    def calculate_schengen_90_180(na_dzien: str, pobyty: list[str]) -> dict[str, Any]:
+        ns = argparse.Namespace(na_dzien=na_dzien, pobyt=pobyty)
+        return kp.cmd_schengen(ns)
+
     return mcp
 
 

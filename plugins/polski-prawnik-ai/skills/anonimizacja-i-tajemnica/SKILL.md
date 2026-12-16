@@ -10,13 +10,13 @@ description: >-
 
 # Anonimizacja, Pseudonimizacja Odwracalna i Ochrona Tajemnicy Zawodowej
 
-Praca z modelami AI na aktach klienta wymaga ochrony tajemnicy zawodowej (art. 3 ust. 3 ustawy o radcach prawnych / art. 6 Prawa o adwokaturze) oraz zgodności z RODO. Moduł łączy rozwiązania z projektów **anon-legal-pl** (Apache-2.0), **cenzor** (MIT), **niewidka** (MIT) oraz **prawnik-mcp** (MIT).
+Praca z modelami AI na aktach klienta wymaga ochrony tajemnicy zawodowej (art. 3 ust. 3 ustawy o radcach prawnych / art. 6 Prawa o adwokaturze) oraz zgodności z RODO. Moduł łączy rozwiązania z projektów **polanon** (MIT — 7 przypadków gramatycznych polskich imion i nazwisk bez modelu ML), **anon-legal-pl** (Apache-2.0), **cenzor** (MIT), **niewidka** (MIT) oraz **prawnik-mcp** (MIT).
 
 ---
 
-## 1. Szybka Pseudonimizacja Odwracalna (100% Offline, Python stdlib)
+## 1. Szybka Pseudonimizacja Odwracalna z Odmianą Przez Przypadki (100% Offline)
 
-Skrypt [scripts/anonimizuj_dokument.py](./scripts/anonimizuj_dokument.py) działa całkowicie lokalnie bez żadnych zależności zewnętrznych i obsługuje pliki `.txt`, `.md` oraz `.docx`.
+Skrypt [scripts/anonimizuj_dokument.py](./scripts/anonimizuj_dokument.py) działa całkowicie lokalnie (domyślnie na silniku **`polanon`**, który obsługuje fleksję wszystkich 7 przypadków polskich imion i nazwisk typu `<OSOBA_1:dopełniacz>`, z automatycznym trybem zapasowym stdlib bez zależności) i obsługuje pliki `.txt`, `.md` oraz `.docx`.
 
 ### Krok 1: Zanonimizuj dokument przed analizą
 ```bash

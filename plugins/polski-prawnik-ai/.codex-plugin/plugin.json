@@ -1,6 +1,6 @@
 {
   "name": "polski-prawnik-ai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Kompleksowy pakiet prawniczy dla prawa polskiego i unijnego (MIT/Apache-2.0): ELI Sejmu, EUR-Lex, SAOS, SN, TK, NSA/WSA, KIO, UODO, MS, EUREKA, baza klauzul i doktryny KTZR, kalkulatory prawnicze, KRS/VAT/KW, analiza kontradyktoryjna, lokalna anonimizacja i redakcja stylu.",
   "author": {
     "name": "empios & AI-Law PL Open Ecosystem (MIT / Apache-2.0)"

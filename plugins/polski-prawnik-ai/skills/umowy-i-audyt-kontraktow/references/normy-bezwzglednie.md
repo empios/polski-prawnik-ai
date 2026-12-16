@@ -39,9 +39,9 @@ Przeskanuj umowę pod kątem klauzul, które próbują wyłączyć lub obejść 
 
 **Rękojmia — B2B vs ochrona konsumencka:** w klasycznym B2B rękojmię można rozszerzyć, ograniczyć lub wyłączyć (art. 558 § 1 KC), **ale** wyłączenie jest bezskuteczne przy podstępnym zatajeniu wady (art. 558 § 2). Wobec konsumenta reżim zgodności towaru z umową jest dziś w ustawie o prawach konsumenta. Osoba fizyczna-przedsiębiorca zawierająca umowę niezawodową korzysta z części ochrony (art. 3855 — zob. niżej), w tym rękojmi konsumenckiej (art. 5564, 5565 KC).
 
-## Trigger mikroprzedsiębiorcy (art. 3855 KC)
+## Przedsiębiorca-osoba fizyczna (art. 385⁵ KC)
 
-Od 1 stycznia 2021 r. część ochrony konsumenckiej rozciąga się na **osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą**, gdy umowa **nie ma dla niej charakteru zawodowego** (art. 3855 KC). Dotyczy przedsiębiorców będących osobami fizycznymi (działalność indywidualna, wspólnicy spółki cywilnej działający jako przedsiębiorcy) — **nie** spółek kapitałowych ani innych osób prawnych. Skutek: stosuje się m.in. przepisy o klauzulach niedozwolonych (art. 3851–3853 KC) oraz część rękojmi konsumenckiej.
+Od 1 stycznia 2021 r. ochrona przed niedozwolonymi postanowieniami umownymi obejmuje także **osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą**, gdy z treści umowy wynika, że **nie ma ona dla niej charakteru zawodowego**, wynikającego w szczególności z przedmiotu działalności udostępnionego w CEIDG (art. 385⁵ KC). Status mikroprzedsiębiorcy nie jest przesłanką. Dotyczy przedsiębiorców będących osobami fizycznymi (działalność indywidualna, wspólnicy spółki cywilnej działający jako przedsiębiorcy) — **nie** spółek kapitałowych ani innych osób prawnych. Skutek: stosuje się przepisy o klauzulach niedozwolonych (art. 385¹–385³ KC). Ochrona w zakresie rękojmi i zgodności świadczenia z umową wynika z odrębnych przepisów — ustal ją osobno.
 
 **Kiedy podnieść:** gdy jedną ze stron B2B jest przedsiębiorca-osoba fizyczna, a przedmiot umowy leży poza jej zwykłą specjalizacją (np. software house sprzedający usługę IT jednoosobowej kancelarii — dla kancelarii to nie jest umowa „zawodowa"). Wtedy przeskanuj umowę także pod kątem klauzul abuzywnych, tak jak wobec konsumenta.
 
@@ -51,7 +51,7 @@ Dla klauzul **granicznych** (nie oczywiste naruszenie, ale podejrzenie abuzywno�
 
 1. **Treść obiektywna** — co klauzula realnie znaczy i jaki daje efekt (niezależnie od nazwy)?
 2. **Sposób wprowadzenia** — wzorzec narzucony (adhezyjny) czy indywidualnie negocjowany? Klauzule nienegocjowane oceniane surowiej.
-3. **Asymetria stron** — czy klauzula rażąco faworyzuje jedną stronę bez uzasadnienia gospodarczego? Uwzględnij pozycję i status stron (trigger art. 3855 KC — mikrofirma).
+3. **Asymetria stron** — czy klauzula rażąco faworyzuje jedną stronę bez uzasadnienia gospodarczego? Uwzględnij pozycję i status stron (przesłanki art. 385⁵ KC — przedsiębiorca-osoba fizyczna).
 4. **Praktyka rynkowa** — czy odbiega od standardu rynkowego dla tego typu umowy?
 5. **Efekt kumulatywny** — **kluczowy krok, którego nie daje ocena per-klauzula:** nawet jeśli każda klauzula z osobna jest dopuszczalna, czy ich **suma** tworzy niedopuszczalną całość (systemowa asymetria, wydrążenie zobowiązania, obejście ochrony przez rozproszenie po kilku paragrafach)?
 
@@ -60,6 +60,6 @@ Dla klauzul **granicznych** (nie oczywiste naruszenie, ale podejrzenie abuzywno�
 ## Jak używać w audycie
 
 1. **Na wejściu** (przed oceną per-kategoria) — przebiegnij katalog bramki ius cogens. Trafienie → 🔴, bo to nieważność, nie ryzyko.
-2. Sprawdź **trigger mikroprzedsiębiorcy** — jeśli aktywny, włącz skan klauzul abuzywnych.
+2. Sprawdź **przesłanki art. 385⁵ KC** — jeśli są spełnione, włącz skan klauzul abuzywnych.
 3. Klauzule graniczne → **test pięciopunktowy**, ze szczególnym naciskiem na krok 5 (efekt kumulatywny).
 4. Werdykt: klauzula nieważna z mocy prawa **zawsze** przesuwa werdykt-triage do 🟥 (reguła dysjunkcji w `workflows/audyt-ryzyk.md`).

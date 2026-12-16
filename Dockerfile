@@ -13,6 +13,7 @@ RUN pip install --no-cache-dir \
     "git+https://github.com/mhajder/pyekw.git" \
     "git+https://github.com/pawelkwaczynski/stillaw.git" \
     "git+https://github.com/apiotrowski-afk/krs-verify.git" \
+    "git+https://github.com/boromat/polanon.git" \
     "git+https://github.com/PolskiAgentW/eli2md@v0.6.70" \
     uvicorn starlette && \
     pip install --no-cache-dir --no-deps "git+https://github.com/apiotrowski-afk/legal-cite-pl.git"

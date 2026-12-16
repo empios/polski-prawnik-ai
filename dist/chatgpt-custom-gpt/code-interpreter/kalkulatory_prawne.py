@@ -484,6 +484,107 @@ def cmd_waliduj(args: argparse.Namespace) -> dict[str, Any]:
     return {"wartosc": val, "poprawny": False, "powod": "Nie rozpoznano formatu (użyj --typ nip|pesel|regon|iban|kw)"}
 
 
+def cmd_koszty_zastepstwa(args: argparse.Namespace) -> dict[str, Any]:
+    """Stawki minimalne radców prawnych / adwokatów wg rozporządzeń MS z 22.10.2015 r. (§ 2, § 3, § 10)."""
+    wps = Decimal(str(args.wps))
+    if wps <= 500:
+        base, prog = 90, "do 500 zł (§ 2 pkt 1)"
+        nak_base = 60
+    elif wps <= 1500:
+        base, prog = 270, "powyżej 500 zł do 1 500 zł (§ 2 pkt 2)"
+        nak_base = 180
+    elif wps <= 5000:
+        base, prog = 900, "powyżej 1 500 zł do 5 000 zł (§ 2 pkt 3)"
+        nak_base = 600
+    elif wps <= 10000:
+        base, prog = 1800, "powyżej 5 000 zł do 10 000 zł (§ 2 pkt 4)"
+        nak_base = 1200
+    elif wps <= 50000:
+        base, prog = 3600, "powyżej 10 000 zł do 50 000 zł (§ 2 pkt 5)"
+        nak_base = 2400
+    elif wps <= 200000:
+        base, prog = 5400, "powyżej 50 000 zł do 200 000 zł (§ 2 pkt 6)"
+        nak_base = 3600
+    elif wps <= 2000000:
+        base, prog = 10800, "powyżej 200 000 zł do 2 000 000 zł (§ 2 pkt 7)"
+        nak_base = 7200
+    elif wps <= 5000000:
+        base, prog = 15000, "powyżej 2 000 000 zł do 5 000 000 zł (§ 2 pkt 8)"
+        nak_base = 7200
+    else:
+        base, prog = 25000, "powyżej 5 000 000 zł (§ 2 pkt 9)"
+        nak_base = 7200
+
+    etap = args.etap
+    nowy = bool(args.nowy_pelnomocnik)
+    if etap == "pierwsza_instancja":
+        kwota = base
+        opis = f"I instancja — 100% stawki minimalnej ({prog})"
+    elif etap == "nakazowe_upominawcze_epu":
+        kwota = nak_base
+        opis = "Postępowanie upominawcze / nakazowe / EPU (§ 3 ust. 1)"
+    elif etap == "apelacja_so":
+        kwota = max(120, int(base * (0.75 if nowy else 0.50)))
+        opis = f"Apelacja w Sądzie Okręgowym — {'75%' if nowy else '50%'} stawki (§ 10 ust. 1 pkt 1)"
+    elif etap == "apelacja_sa":
+        kwota = max(240, int(base * (1.00 if nowy else 0.75)))
+        opis = f"Apelacja w Sądzie Apelacyjnym — {'100%' if nowy else '75%'} stawki (§ 10 ust. 1 pkt 2)"
+    elif etap == "zazalenie_so":
+        kwota = max(120, int(base * (0.50 if nowy else 0.25)))
+        opis = f"Zażalenie w Sądzie Okręgowym — {'50%' if nowy else '25%'} stawki (§ 10 ust. 2 pkt 1)"
+    elif etap == "zazalenie_sa":
+        kwota = max(240, int(base * (0.75 if nowy else 0.50)))
+        opis = f"Zażalenie w Sądzie Apelacyjnym / SN — {'75%' if nowy else '50%'} stawki (§ 10 ust. 2 pkt 2)"
+    else:  # skarga_kasacyjna
+        kwota = max(240, int(base * (0.75 if nowy else 0.50)))
+        opis = f"Skarga kasacyjna (sporządzenie i wniesienie) — {'75%' if nowy else '50%'} stawki (§ 10 ust. 4 pkt 2)"
+
+    oplata_skarbowa = 17 if args.z_oplata_skarbowa else 0
+    return {
+        "wps_pln": str(wps),
+        "stawka_bazowa_par2_pln": base,
+        "etap": etap,
+        "nowy_pelnomocnik": nowy,
+        "opis": opis,
+        "stawka_minimalna_pln": kwota,
+        "oplata_skarbowa_pelnomocnictwo_pln": oplata_skarbowa,
+        "razem_pln": kwota + oplata_skarbowa,
+        "podstawa_prawna": "Rozporządzenie MS z 22.10.2015 r. w sprawie opłat za czynności radców prawnych / adwokackie",
+    }
+
+
+def cmd_schengen(args: argparse.Namespace) -> dict[str, Any]:
+    """Deterministyczny kalkulator pobytu 90/180 dni w strefie Schengen (zaadaptowany z denis-solodov/migrant-pl, MIT)."""
+    check_date = dt.date.fromisoformat(args.na_dzien)
+    stays: list[tuple[dt.date, dt.date]] = []
+    for raw in args.pobyt:
+        a_s, b_s = raw.split(":", 1)
+        a, b = dt.date.fromisoformat(a_s.strip()), dt.date.fromisoformat(b_s.strip())
+        if a > b:
+            return {"error": f"Nieprawidłowy przedział dat (początek > koniec): {raw}"}
+        stays.append((a, b))
+
+    merged: list[tuple[dt.date, dt.date]] = []
+    for a, b in sorted(stays):
+        if merged and (a - merged[-1][1]).days <= 1:
+            merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+        else:
+            merged.append((a, b))
+
+    window_start = check_date - dt.timedelta(days=179)
+    clipped = [(max(a, window_start), min(b, check_date)) for a, b in merged if a <= check_date and b >= window_start]
+    used = sum((b - a).days + 1 for a, b in clipped)
+    return {
+        "okno_180_dni_od": window_start.isoformat(),
+        "okno_180_dni_do": check_date.isoformat(),
+        "wykorzystane_dni": used,
+        "pozostale_dni_w_oknie": max(0, 90 - used),
+        "przekroczenie_dni": max(0, used - 90),
+        "w_limicie_90_180": used <= 90,
+        "podstawa_prawna": "Art. 6 ust. 1 Kodeksu granicznego Schengen (Rozporządzenie (UE) 2016/399)",
+    }
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Deterministyczne kalkulatory prawnicze i walidatory rejestrów PL")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -524,6 +625,28 @@ def main() -> None:
     p_wal.add_argument("wartosc", type=str, help="Numer do walidacji")
     p_wal.add_argument("--typ", choices=["auto", "nip", "pesel", "regon", "iban", "kw"], default="auto")
 
+    p_kzp = sub.add_parser("koszty-zastepstwa", help="Oblicz minimalne koszty zastępstwa procesowego (radca prawny / adwokat)")
+    p_kzp.add_argument("--wps", type=str, required=True, help="Wartość przedmiotu sporu / zaskarżenia w PLN")
+    p_kzp.add_argument(
+        "--etap",
+        choices=[
+            "pierwsza_instancja",
+            "nakazowe_upominawcze_epu",
+            "apelacja_so",
+            "apelacja_sa",
+            "zazalenie_so",
+            "zazalenie_sa",
+            "skarga_kasacyjna",
+        ],
+        default="pierwsza_instancja",
+    )
+    p_kzp.add_argument("--nowy-pelnomocnik", action="store_true", help="Czy w II instancji / SN występuje nowy pełnomocnik")
+    p_kzp.add_argument("--z-oplata-skarbowa", action="store_true", help="Dolicz 17 zł opłaty skarbowej od pełnomocnictwa")
+
+    p_sch = sub.add_parser("schengen", help="Oblicz liczbę dni pobytu w strefie Schengen w kroczącym oknie 90/180 dni")
+    p_sch.add_argument("--na-dzien", type=str, required=True, help="Data kontroli RRRR-MM-DD")
+    p_sch.add_argument("--pobyt", action="append", default=[], help="Przedział pobytu RRRR-MM-DD:RRRR-MM-DD (można podać wielokrotnie)")
+
     args = p.parse_args()
     dispatch = {
         "odsetki": cmd_odsetki,
@@ -531,6 +654,8 @@ def main() -> None:
         "przedawnienie": cmd_przedawnienie,
         "termin": cmd_termin,
         "waliduj": cmd_waliduj,
+        "koszty-zastepstwa": cmd_koszty_zastepstwa,
+        "schengen": cmd_schengen,
     }
     res = dispatch[args.cmd](args)
     print(json.dumps(res, ensure_ascii=False, indent=2))

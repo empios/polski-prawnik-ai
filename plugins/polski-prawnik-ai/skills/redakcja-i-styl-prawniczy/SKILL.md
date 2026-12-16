@@ -47,6 +47,11 @@ Podczas redakcji jakiegokolwiek pisma procesowego, opinii lub umowy **NIE WOLNO*
    python scripts/porownaj_wersje.py przed.md po.md
    ```
    Skrypt automatycznie alarmuje, jeśli w trakcie redakcji zniknęła jakakolwiek liczba, data, sygnatura lub oznaczenie artykułu!
+4. **Wyeksportuj gotowe pismo lub umowę do kancelaryjnego pliku Word (`.docx`):**
+   Uruchom [scripts/eksport_docx.py](./scripts/eksport_docx.py) (format A4, marginesy 2,5 cm, justowanie, granatowe nagłówki `#1F4E79`, tabele i numeracja stron w stopce):
+   ```bash
+   python scripts/eksport_docx.py --input pismo.md --output pismo.docx --naglowek "PROJEKT — DO WERYFIKACJI"
+   ```
 
 ---
 

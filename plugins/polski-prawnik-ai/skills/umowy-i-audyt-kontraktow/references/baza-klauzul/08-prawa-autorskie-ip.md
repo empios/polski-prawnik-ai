@@ -21,6 +21,8 @@ Brak wskazania pól eksploatacji (przeniesienie nieskuteczne — art. 41 ust. 2 
 
 > **Zanim ocenisz pola eksploatacji** — sprawdź, czy wytwór w ogóle jest utworem: `references/baza-wiedzy/15-ochrona-utworu-test.md` (test dwustopniowy, decyzyjnik dla kodu/GUI/baz danych/wytworu AI). Rezultat nie-utwór wymaga alternatywnego tytułu (tajemnica przedsiębiorstwa, zobowiązanie umowne), nie przeniesienia praw autorskich.
 
+> **Kod tworzony z użyciem AI** — test wkładu twórczego, dokumentowanie, zapewnienie twórczego charakteru i roszczenia osób trzecich: `24-kod-z-ai.md`.
+
 ## ⭐ Dwie zasady KTZR przy przenoszeniu praw
 
 Obowiązują **zawsze**, gdy reprezentujemy stronę **nabywającą** prawa. Przy stronie zbywającej odwracamy je świadomie (zawężamy katalog, wyceniamy nowe pola odrębnie).
@@ -132,4 +134,4 @@ Wzorzec do stosowania po stronie **nabywcy praw**. Realizuje obie zasady KTZR: w
 
 **Formalności, o których nie wolno zapomnieć:** przeniesienie praw i licencja wyłączna wymagają **formy pisemnej pod rygorem nieważności** (art. 53 i art. 67 ust. 5 PrAut) — mail nie wystarcza. Zob. `baza-wiedzy/15-ochrona-utworu-test.md`.
 
-> **Uwaga redakcyjna:** w wersji roboczej tej klauzuli ust. 4 odsyłał do „zdania poprzedzającego" (rozjazd — chodzi o ust. 2 i 3), a ust. 7 przyznawał wynagrodzenie za licencję Zleceniodawcy zamiast Zleceniobiorcy. Oba poprawione powyżej. Typowy przykład błędów, które łapie `workflows/weryfikacja-spojnosci-odeslan.md` (odesłania) i R11 (nazwy stron).
+> **Wskazówka:** przy dopasowaniu tej klauzuli sprawdź odesłania między ustępami według `workflows/weryfikacja-spojnosci-odeslan.md`, a uprawnienie do wynagrodzenia za licencję zweryfikuj względem ról stron (kto udziela licencji, kto płaci). R11 stosuj przy przytaczaniu fragmentów dokumentu jako dosłownych cytatów.

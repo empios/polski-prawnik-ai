@@ -21,10 +21,13 @@ Reguły oznaczone [P] mogą być **nadpisane przez `practice-profile.md`**.
 
 - Gdy MCP `legal-cite` aktywny: `verify_article("art. N ust. M KOD")` — **obowiązkowe**, nie opcjonalne
 - Gdy MCP niedostępny: dopisz `[NIEZWERYFIKOWANE]` przy każdym cytacie przepisu
+- Wynik z oceną „aktualność nieustalona” (nowelizacje po tekście jednolitym) → powtórz zapytanie z parametrem `na_dzien` odpowiadającym dacie właściwej dla ocenianego zagadnienia (np. data zawarcia umowy, zdarzenia albo naruszenia); przy bieżącym projektowaniu umowy co do zasady użyj dzisiejszej daty. Odrębnie sprawdź wejście w życie zmian i przepisy przejściowe. Jeżeli wynik nadal nie rozstrzyga właściwego brzmienia, zaznacz to przy cytacie
+- W zapytaniach do `verify_article()` jednostki z indeksem górnym zapisuj w nawiasie kwadratowym: `art. 385[5] KC`, `art. 22[3] KP`. W tekście dokumentu stosuj indeks górny: art. 385⁵ KC, art. 22³ KP
 - Format: `art. N [ust. M] [§ P] [lit. X] KOD` — np. `art. 28 ust. 3 RODO`, `art. 473 § 2 KC`
 - Halucynacja treści artykułu = **błąd prawny**, nie stylistyczny
 - Akty są cachowane w sesji — pierwsze pobranie jednorazowe; kolejne natychmiastowe
 - **Orzeczenia sądowe:** sygnatur wyroków (np. `II CSK 123/24`) **nie podawaj z pamięci** — halucynacja sygnatury jest tak samo niebezpieczna jak halucynacja treści przepisu. Jeśli nie masz pewności — opisz tezę bez sygnatury lub oznacz `[SYGNATURA NIEZWERYFIKOWANA]`.
+- **Pełny tekst przed powołaniem:** zanim powołasz się na orzeczenie, interpretację, stanowisko organu albo artykuł (w umowie, opinii, piśmie lub analizie), przeczytaj cały tekst: orzeczenie wraz z uzasadnieniem, artykuł w całości. Teza ze streszczenia, z bazy wiedzy albo z cudzego omówienia służy tylko do odszukania źródła. Sprawdź, czy orzeczenie rzeczywiście zawiera tę tezę i czy jego stan faktyczny przystaje do sprawy. Jeżeli pełny tekst jest niedostępny, nie powołuj się na źródło albo oznacz je `[ZNANE ZE STRESZCZENIA]`.
 
 ## R2 · Bramka przed finalnym dokumentem
 
@@ -119,7 +122,7 @@ Cicha samokontrola przed wysłaniem: komplet obszarów pokryty · każdemu przyp
 Przy audycie i pełnej analizie, **zanim** ocenisz klauzule per kategoria, przebiegnij katalog norm bezwzględnie obowiązujących (`references/normy-bezwzglednie.md`). Klauzula obchodząca *ius cogens* (np. wyłączenie winy umyślnej — art. 473 § 2 KC, kara umowna za zobowiązanie pieniężne — art. 483 § 1 KC, przeniesienie praw osobistych — art. 16 PrAut) jest **nieważna z mocy prawa**, nie „ryzykowna" — to inny rodzaj wady, którego nie da się wynegocjować.
 
 - Trafienie w katalog → flaga 🔴 i przesunięcie werdyktu-triage do 🟥.
-- Sprawdź **trigger mikroprzedsiębiorcy** (art. 3855 KC) — jeśli aktywny, włącz skan klauzul abuzywnych jak wobec konsumenta.
+- Sprawdź **przesłanki art. 385⁵ KC**: czy stroną jest osoba fizyczna zawierająca umowę bezpośrednio związaną z jej działalnością gospodarczą, a z treści umowy wynika, że nie ma ona dla niej charakteru zawodowego (wynikającego w szczególności z przedmiotu działalności ujawnionego w CEIDG). Status mikroprzedsiębiorcy nie jest przesłanką. Jeżeli przesłanki są spełnione, włącz skan klauzul abuzywnych jak wobec konsumenta.
 - Klauzule graniczne → **test pięciopunktowy z efektem kumulatywnym** (tamże): nawet gdy każda klauzula z osobna jest dopuszczalna, ich suma może być niedopuszczalna.
 
 ## R11 · Walidacja cytatu z dokumentu
@@ -149,7 +152,7 @@ Pokaż działanie, nie tylko wynik. Liczby brak w umowie → `[BRAK DANYCH]`, ni
 
 | Symbol | Reguła | Kiedy |
 |--------|--------|-------|
-| R1 | Cytowanie → verify_article() lub [NIEZWERYFIKOWANE] | każdy cytat przepisu |
+| R1 | Przepisy → verify_article() lub [NIEZWERYFIKOWANE]; orzeczenia, interpretacje, stanowiska organów i artykuły → pełny tekst albo oznaczenie zgodnie z R1 | przy cytowaniu przepisu i każdym powołaniu się na wskazane źródła |
 | R2 | Bramka → 3 pytania przed finalnym docs | przed każdym finalnym outputem |
 | R3 | PRAWNIK / LAIK → odpowiedni tryb outputu | na wejściu, z kontekstu |
 | R4 | practice-profile.md → nadpisuje progi i format | starcie sesji [P] |
@@ -273,9 +276,9 @@ Przeskanuj umowę pod kątem klauzul, które próbują wyłączyć lub obejść 
 
 **Rękojmia — B2B vs ochrona konsumencka:** w klasycznym B2B rękojmię można rozszerzyć, ograniczyć lub wyłączyć (art. 558 § 1 KC), **ale** wyłączenie jest bezskuteczne przy podstępnym zatajeniu wady (art. 558 § 2). Wobec konsumenta reżim zgodności towaru z umową jest dziś w ustawie o prawach konsumenta. Osoba fizyczna-przedsiębiorca zawierająca umowę niezawodową korzysta z części ochrony (art. 3855 — zob. niżej), w tym rękojmi konsumenckiej (art. 5564, 5565 KC).
 
-## Trigger mikroprzedsiębiorcy (art. 3855 KC)
+## Przedsiębiorca-osoba fizyczna (art. 385⁵ KC)
 
-Od 1 stycznia 2021 r. część ochrony konsumenckiej rozciąga się na **osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą**, gdy umowa **nie ma dla niej charakteru zawodowego** (art. 3855 KC). Dotyczy przedsiębiorców będących osobami fizycznymi (działalność indywidualna, wspólnicy spółki cywilnej działający jako przedsiębiorcy) — **nie** spółek kapitałowych ani innych osób prawnych. Skutek: stosuje się m.in. przepisy o klauzulach niedozwolonych (art. 3851–3853 KC) oraz część rękojmi konsumenckiej.
+Od 1 stycznia 2021 r. ochrona przed niedozwolonymi postanowieniami umownymi obejmuje także **osobę fizyczną zawierającą umowę bezpośrednio związaną z jej działalnością gospodarczą**, gdy z treści umowy wynika, że **nie ma ona dla niej charakteru zawodowego**, wynikającego w szczególności z przedmiotu działalności udostępnionego w CEIDG (art. 385⁵ KC). Status mikroprzedsiębiorcy nie jest przesłanką. Dotyczy przedsiębiorców będących osobami fizycznymi (działalność indywidualna, wspólnicy spółki cywilnej działający jako przedsiębiorcy) — **nie** spółek kapitałowych ani innych osób prawnych. Skutek: stosuje się przepisy o klauzulach niedozwolonych (art. 385¹–385³ KC). Ochrona w zakresie rękojmi i zgodności świadczenia z umową wynika z odrębnych przepisów — ustal ją osobno.
 
 **Kiedy podnieść:** gdy jedną ze stron B2B jest przedsiębiorca-osoba fizyczna, a przedmiot umowy leży poza jej zwykłą specjalizacją (np. software house sprzedający usługę IT jednoosobowej kancelarii — dla kancelarii to nie jest umowa „zawodowa"). Wtedy przeskanuj umowę także pod kątem klauzul abuzywnych, tak jak wobec konsumenta.
 
@@ -285,7 +288,7 @@ Dla klauzul **granicznych** (nie oczywiste naruszenie, ale podejrzenie abuzywno�
 
 1. **Treść obiektywna** — co klauzula realnie znaczy i jaki daje efekt (niezależnie od nazwy)?
 2. **Sposób wprowadzenia** — wzorzec narzucony (adhezyjny) czy indywidualnie negocjowany? Klauzule nienegocjowane oceniane surowiej.
-3. **Asymetria stron** — czy klauzula rażąco faworyzuje jedną stronę bez uzasadnienia gospodarczego? Uwzględnij pozycję i status stron (trigger art. 3855 KC — mikrofirma).
+3. **Asymetria stron** — czy klauzula rażąco faworyzuje jedną stronę bez uzasadnienia gospodarczego? Uwzględnij pozycję i status stron (przesłanki art. 385⁵ KC — przedsiębiorca-osoba fizyczna).
 4. **Praktyka rynkowa** — czy odbiega od standardu rynkowego dla tego typu umowy?
 5. **Efekt kumulatywny** — **kluczowy krok, którego nie daje ocena per-klauzula:** nawet jeśli każda klauzula z osobna jest dopuszczalna, czy ich **suma** tworzy niedopuszczalną całość (systemowa asymetria, wydrążenie zobowiązania, obejście ochrony przez rozproszenie po kilku paragrafach)?
 
@@ -294,7 +297,7 @@ Dla klauzul **granicznych** (nie oczywiste naruszenie, ale podejrzenie abuzywno�
 ## Jak używać w audycie
 
 1. **Na wejściu** (przed oceną per-kategoria) — przebiegnij katalog bramki ius cogens. Trafienie → 🔴, bo to nieważność, nie ryzyko.
-2. Sprawdź **trigger mikroprzedsiębiorcy** — jeśli aktywny, włącz skan klauzul abuzywnych.
+2. Sprawdź **przesłanki art. 385⁵ KC** — jeśli są spełnione, włącz skan klauzul abuzywnych.
 3. Klauzule graniczne → **test pięciopunktowy**, ze szczególnym naciskiem na krok 5 (efekt kumulatywny).
 4. Werdykt: klauzula nieważna z mocy prawa **zawsze** przesuwa werdykt-triage do 🟥 (reguła dysjunkcji w `workflows/audyt-ryzyk.md`).
 

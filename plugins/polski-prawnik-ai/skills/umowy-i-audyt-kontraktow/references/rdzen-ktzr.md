@@ -14,10 +14,13 @@ Reguły oznaczone [P] mogą być **nadpisane przez `practice-profile.md`**.
 
 - Gdy MCP `legal-cite` aktywny: `verify_article("art. N ust. M KOD")` — **obowiązkowe**, nie opcjonalne
 - Gdy MCP niedostępny: dopisz `[NIEZWERYFIKOWANE]` przy każdym cytacie przepisu
+- Wynik z oceną „aktualność nieustalona” (nowelizacje po tekście jednolitym) → powtórz zapytanie z parametrem `na_dzien` odpowiadającym dacie właściwej dla ocenianego zagadnienia (np. data zawarcia umowy, zdarzenia albo naruszenia); przy bieżącym projektowaniu umowy co do zasady użyj dzisiejszej daty. Odrębnie sprawdź wejście w życie zmian i przepisy przejściowe. Jeżeli wynik nadal nie rozstrzyga właściwego brzmienia, zaznacz to przy cytacie
+- W zapytaniach do `verify_article()` jednostki z indeksem górnym zapisuj w nawiasie kwadratowym: `art. 385[5] KC`, `art. 22[3] KP`. W tekście dokumentu stosuj indeks górny: art. 385⁵ KC, art. 22³ KP
 - Format: `art. N [ust. M] [§ P] [lit. X] KOD` — np. `art. 28 ust. 3 RODO`, `art. 473 § 2 KC`
 - Halucynacja treści artykułu = **błąd prawny**, nie stylistyczny
 - Akty są cachowane w sesji — pierwsze pobranie jednorazowe; kolejne natychmiastowe
 - **Orzeczenia sądowe:** sygnatur wyroków (np. `II CSK 123/24`) **nie podawaj z pamięci** — halucynacja sygnatury jest tak samo niebezpieczna jak halucynacja treści przepisu. Jeśli nie masz pewności — opisz tezę bez sygnatury lub oznacz `[SYGNATURA NIEZWERYFIKOWANA]`.
+- **Pełny tekst przed powołaniem:** zanim powołasz się na orzeczenie, interpretację, stanowisko organu albo artykuł (w umowie, opinii, piśmie lub analizie), przeczytaj cały tekst: orzeczenie wraz z uzasadnieniem, artykuł w całości. Teza ze streszczenia, z bazy wiedzy albo z cudzego omówienia służy tylko do odszukania źródła. Sprawdź, czy orzeczenie rzeczywiście zawiera tę tezę i czy jego stan faktyczny przystaje do sprawy. Jeżeli pełny tekst jest niedostępny, nie powołuj się na źródło albo oznacz je `[ZNANE ZE STRESZCZENIA]`.
 
 ## R2 · Bramka przed finalnym dokumentem
 
@@ -112,7 +115,7 @@ Cicha samokontrola przed wysłaniem: komplet obszarów pokryty · każdemu przyp
 Przy audycie i pełnej analizie, **zanim** ocenisz klauzule per kategoria, przebiegnij katalog norm bezwzględnie obowiązujących (`references/normy-bezwzglednie.md`). Klauzula obchodząca *ius cogens* (np. wyłączenie winy umyślnej — art. 473 § 2 KC, kara umowna za zobowiązanie pieniężne — art. 483 § 1 KC, przeniesienie praw osobistych — art. 16 PrAut) jest **nieważna z mocy prawa**, nie „ryzykowna" — to inny rodzaj wady, którego nie da się wynegocjować.
 
 - Trafienie w katalog → flaga 🔴 i przesunięcie werdyktu-triage do 🟥.
-- Sprawdź **trigger mikroprzedsiębiorcy** (art. 3855 KC) — jeśli aktywny, włącz skan klauzul abuzywnych jak wobec konsumenta.
+- Sprawdź **przesłanki art. 385⁵ KC**: czy stroną jest osoba fizyczna zawierająca umowę bezpośrednio związaną z jej działalnością gospodarczą, a z treści umowy wynika, że nie ma ona dla niej charakteru zawodowego (wynikającego w szczególności z przedmiotu działalności ujawnionego w CEIDG). Status mikroprzedsiębiorcy nie jest przesłanką. Jeżeli przesłanki są spełnione, włącz skan klauzul abuzywnych jak wobec konsumenta.
 - Klauzule graniczne → **test pięciopunktowy z efektem kumulatywnym** (tamże): nawet gdy każda klauzula z osobna jest dopuszczalna, ich suma może być niedopuszczalna.
 
 ## R11 · Walidacja cytatu z dokumentu
@@ -142,7 +145,7 @@ Pokaż działanie, nie tylko wynik. Liczby brak w umowie → `[BRAK DANYCH]`, ni
 
 | Symbol | Reguła | Kiedy |
 |--------|--------|-------|
-| R1 | Cytowanie → verify_article() lub [NIEZWERYFIKOWANE] | każdy cytat przepisu |
+| R1 | Przepisy → verify_article() lub [NIEZWERYFIKOWANE]; orzeczenia, interpretacje, stanowiska organów i artykuły → pełny tekst albo oznaczenie zgodnie z R1 | przy cytowaniu przepisu i każdym powołaniu się na wskazane źródła |
 | R2 | Bramka → 3 pytania przed finalnym docs | przed każdym finalnym outputem |
 | R3 | PRAWNIK / LAIK → odpowiedni tryb outputu | na wejściu, z kontekstu |
 | R4 | practice-profile.md → nadpisuje progi i format | starcie sesji [P] |

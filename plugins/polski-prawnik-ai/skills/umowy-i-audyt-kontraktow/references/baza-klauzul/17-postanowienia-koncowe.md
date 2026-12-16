@@ -29,7 +29,7 @@ Prawo właściwe, właściwość sądu, forma zmian, klauzula salwatoryjna, cesj
 
 > W sprawach nieuregulowanych niniejszą Umową mają zastosowanie przepisy Kodeksu cywilnego, w szczególności art. 509 i następne.
 
-⚠️ Klauzula `W sprawach nieuregulowanych` powtarza normę KC obowiązującą z mocy prawa — jest zbędna. W nowych umowach używaj zamiast niej: `Umowa podlega prawu polskiemu.` (szczególnie gdy umowa ma element transgraniczny). Oryginał zawierał błąd ortograficzny: `Kodeksu Cywilnego` → `Kodeksu cywilnego`.
+⚠️ Klauzula `W sprawach nieuregulowanych` powtarza normę KC obowiązującą z mocy prawa — jest zbędna. W nowych umowach używaj zamiast niej: `Umowa podlega prawu polskiemu.` (szczególnie gdy umowa ma element transgraniczny). Pisownia: `Kodeksu cywilnego` (małą literą).
 
 ### Umowa rezerwacyjna (nieruchomości)
 
@@ -45,7 +45,7 @@ Prawo właściwe, właściwość sądu, forma zmian, klauzula salwatoryjna, cesj
 
 > Umowa została sporządzona w dwóch jednobrzmiących egzemplarzach w formie pisemnej, po jednym dla każdej ze Stron. Za wyraźną pisemną zgodą obu Stron, Umowa może być również zawarta w formie elektronicznej z wykorzystaniem kwalifikowanego podpisu elektronicznego.
 
-### Przydział kwaterunkowy
+### Udostępnienie lokalu
 
 > W przypadku wystąpienia sporu sądowego właściwy do rozpoznania sprawy będzie Sąd ustalony według siedziby Zleceniodawcy.
 
@@ -57,7 +57,7 @@ Prawo właściwe, właściwość sądu, forma zmian, klauzula salwatoryjna, cesj
 
 > Administrator jest uprawniony do jednostronnej zmiany Regulaminu. Zmieniony Regulamin wchodzi w życie w terminie [___] dni od dnia ogłoszenia zmian w odpowiedniej sekcji Portalu. Administrator informuje Użytkowników o zmianach wiadomością e-mail na adres wskazany przy rejestracji. Zmiana wysokości opłat abonamentowych nie dotyczy Abonamentów już opłaconych przez Użytkowników.
 
-⚠️ Drafting note: nie stosować wymogu formy pisemnej pod rygorem nieważności dla zmian Regulaminu (§ 9 ust. 2 klasycznego wzorca) — wewnętrznie sprzeczne z prawem do jednostronnej zmiany. Dla B2B standardem jest [___]-dniowy okres wyprzedzenia z ogłoszeniem online. Dla relacji B2C stosuje się art. 384¹ KC: zmiana wzorca umownego wymaga pozostawienia konsumentowi „właściwego terminu" na wypowiedzenie umowy — art. 384¹ KC nie wskazuje minimalnej liczby dni; praktyka UOKIK i orzecznictwo wskazują na co najmniej 14 dni, rynkowym standardem jest 30 dni.
+⚠️ Drafting note: jeśli Regulamin ma się zmieniać jednostronnie, nie uzależniać zmian od porozumienia stron (np. aneksu w formie pisemnej), bo to wewnętrznie sprzeczne. Klauzula powinna wskazywać przyczyny i zakres dopuszczalnych zmian oraz sposób doręczenia nowego wzorca zgodny z art. 384 KC. Przy umowach o charakterze ciągłym, także B2B, zmieniony wzorzec wiąże, jeżeli zachowano wymagania z art. 384 KC, a druga strona nie wypowiedziała umowy w najbliższym terminie wypowiedzenia (art. 384¹ KC). Jeżeli usługa podlega rozporządzeniu P2B (2019/1150), dostawca powiadamia użytkowników biznesowych na trwałym nośniku o proponowanych zmianach co najmniej 15 dni wcześniej, a gdy zmiany wymagają dostosowań technicznych lub handlowych — z odpowiednio dłuższym wyprzedzeniem (art. 3 ust. 2, wyjątki w art. 3 ust. 4). Wobec konsumentów prawo jednostronnej zmiany bez ważnej przyczyny wskazanej w umowie jest w razie wątpliwości niedozwolone (art. 385³ pkt 10 KC); przy treściach i usługach cyfrowych dochodzą przepisy ustawy o prawach konsumenta.
 
 ## ⭐ Zasada KTZR — doręczenia z rygorem skuteczności
 
